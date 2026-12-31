@@ -1,24 +1,83 @@
-\documentclass[12pt,oneside]{book}
-\usepackage[a4paper,left=1.25in,right=1.0in,top=1.0in,bottom=1.0in]{geometry}
+\listfiles
+\documentclass[12pt,oneside]{report}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{textcomp}
 \usepackage{setspace}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[table,svgnames]{xcolor}
 \usepackage{graphicx}
-\usepackage{booktabs,array,longtable}
+\usepackage{booktabs,array,longtable,tabularx,multirow}
 \usepackage{enumitem}
-\usepackage{xcolor}
 \usepackage{microtype}
-\usepackage{booktabs}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{makecell}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage[titles]{tocloft}
+\usepackage{titletoc}
+\usepackage{appendix}
 \usepackage[numbers,sort&compress]{natbib}
+\IfFileExists{sfchap.sty}{\usepackage{sfchap}}{%
+  \usepackage{titlesec}
+  \titleformat{\chapter}[display]
+    {\normalfont\rmfamily\Huge\bfseries}
+    {\huge\chaptertitlename\ \thechapter}{12pt}{}
+  \titlespacing*{\chapter}{0pt}{35pt}{30pt}
+}
+\IfFileExists{sfsection.sty}{\usepackage{sfsection}}{%
+  \usepackage{titlesec}
+  \titleformat{\section}
+    {\normalfont\rmfamily\Large\bfseries}{\thesection}{1em}{}
+  \titleformat{\subsection}
+    {\normalfont\rmfamily\large\bfseries}{\thesubsection}{1em}{}
+  \titleformat{\subsubsection}
+    {\normalfont\rmfamily\normalsize\bfseries}{\thesubsubsection}{1em}{}
+}
+
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Learning from Comparison Data (First draft)},
+  pdfauthor={Nitesh Kumar Shah},
+  bookmarksnumbered,
+  pdfstartview={FitH},
+  pdfborder={0 0 0},
+  plainpages=false
+}
+\usepackage[all]{hypcap}
 \usepackage{cleveref}
-\usepackage{float}
-\onehalfspacing
-\setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{2}
+\urlstyle{same}
+
+\setlength{\textfloatsep}{0.4in}
+\setlength{\cftsecnumwidth}{2.8em}
+\setlength{\cftsubsecnumwidth}{3.7em}
+\setlength{\cftsubsubsecnumwidth}{4.6em}
+\setlength{\cftparanumwidth}{5.5em}
+\setlength{\cftsubparanumwidth}{6.5em}
+\setlength{\cfttabnumwidth}{3.5em}
+\setlength{\cftfignumwidth}{3.5em}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{\texorpdfstring{References\vspace{10mm}}{References}}
+\setcounter{secnumdepth}{7}
+\setcounter{tocdepth}{7}
+\interfootnotelinepenalty=10000
+\pagestyle{plain}
+
+% Keep the book-style matter commands already used in the thesis body,
+% while adopting the supplied template's report document class.
+\newcommand{\frontmatter}{\clearpage\pagenumbering{roman}\singlespacing}
+\newcommand{\mainmatter}{\clearpage\pagenumbering{arabic}\doublespacing}
+\newcommand{\backmatter}{\clearpage\singlespacing}
+\AtBeginDocument{%
+  \addtocontents{toc}{\protect\vspace{0.4in}\protect\hfill Page\protect\par}%
+  \addtocontents{lof}{\protect\vspace{0.2in}\protect\hspace{0.13in}Figure\protect\hfill Page\protect\par}%
+  \addtocontents{lot}{\protect\vspace{0.2in}\protect\hspace{0.13in}Table\protect\hfill Page\protect\par}%
+}
+
 \newtheorem{definition}{Definition}[chapter]
 \newtheorem{lemma}[definition]{Lemma}
 \newtheorem{proposition}[definition]{Proposition}
@@ -27,6 +86,57 @@
 \newcommand{\TODO}[1]{\textcolor{blue}{[TODO: #1]}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\X}{\mathcal{X}}
+
+
+% Draw the cars directly in LaTeX; no additional image files are needed.
+\usepackage{tikz}
+\definecolor{motGreen}{HTML}{176B4D}
+\definecolor{motBlue}{HTML}{356A91}
+\definecolor{motOrange}{HTML}{B76B35}
+\newcommand{\motivationcar}[1]{%
+    \begin{tikzpicture}[x=0.65cm,y=0.65cm,
+        baseline=(current bounding box.center)]
+        \path[draw=#1!80!black,fill=#1!75,line width=0.6pt,
+            rounded corners=2pt]
+        (0,0.25)--(0.20,0.65)--(0.78,0.78)--(1.20,1.25)
+        --(2.35,1.25)--(2.90,0.78)--(3.45,0.63)--(3.65,0.25)--cycle;
+        \path[fill=white!90!#1,draw=#1!80!black]
+        (1.00,0.79)--(1.32,1.10)--(1.73,1.10)--(1.73,0.79)--cycle;
+        \path[fill=white!90!#1,draw=#1!80!black]
+        (1.86,0.79)--(1.86,1.10)--(2.25,1.10)--(2.62,0.79)--cycle;
+        \fill[black!80] (0.80,0.25) circle (0.27);
+        \fill[black!80] (2.88,0.25) circle (0.27);
+        \fill[white!75!black] (0.80,0.25) circle (0.12);
+        \fill[white!75!black] (2.88,0.25) circle (0.12);
+        \fill[yellow!55] (3.37,0.44) rectangle (3.56,0.57);
+    \end{tikzpicture}%
+}
+
+% Draw buses and cameras as scalable vector illustrations.
+\newcommand{\motivationbus}[1]{%
+\begin{tikzpicture}[x=0.5cm,y=0.5cm,baseline=(current bounding box.center)]
+\draw[rounded corners=2pt,fill=#1!75,draw=#1!80!black]
+(0,0.2) rectangle (3.6,1.7);
+\foreach \x in {0.25,1.0,1.75,2.5}
+  \fill[white!85!#1] (\x,0.95) rectangle +(0.6,0.5);
+\draw[white,line width=1pt] (0.2,0.7)--(3.4,0.7);
+\foreach \x in {0.7,2.9}{
+\fill[black!85] (\x,0.2) circle (0.3);
+\fill[white!70!black] (\x,0.2) circle (0.13);}
+\end{tikzpicture}}
+\newcommand{\motivationcamera}[1]{%
+\begin{tikzpicture}[x=0.6cm,y=0.6cm,baseline=(current bounding box.center)]
+\draw[fill=#1!70,draw=#1!80!black,rounded corners=2pt]
+(0,0) rectangle (3.4,1.8);
+\draw[fill=#1!70,draw=#1!80!black] (0.65,1.8)--(0.9,2.15)--(1.8,2.15)--(2.05,1.8);
+\fill[black!80] (1.85,0.9) circle (0.72);
+\fill[white!70!#1] (1.85,0.9) circle (0.52);
+\fill[#1!50!black] (1.85,0.9) circle (0.37);
+\fill[white!80] (1.7,1.08) circle (0.12);
+\fill[white!80] (0.25,1.3) rectangle (0.65,1.55);
+\end{tikzpicture}}
+
+
 \begin{document}
 \frontmatter
 \begin{titlepage}
@@ -87,36 +197,230 @@
 \mainmatter
 \chapter{Introduction}
 \section{Motivation}
-Let us imagine that someone has to travel from IIT Madras to the airport.
-The person has four realistic choices: car, bike, taxi, and bus. Based on
-cost, comfort, and speed, the person may have a natural preference ranking
-among these alternatives. For example, the ranking may be
-\begin{equation}
-    \text{Car} \succ \text{Taxi} \succ \text{Bike} \succ \text{Bus}.
-\end{equation}
-Now suppose that a fifth alternative is added. This alternative is walking,
-which may take almost three hours and is therefore unlikely to be seriously
-considered.
-Common sense suggests that adding walking should not change the person's
-relative preference between car, taxi, bike, and bus. Walking is an
-irrelevant alternative in this situation. Therefore, the relative preference
-between the original alternatives should remain unchanged.
-This idea is called the \emph{Independence of Irrelevant Alternatives}
-property. It is one of the central properties behind classical models of
-choice.
-However, human preferences may not always behave exactly as assumed by
-classical multinomial logit models. Experimental evidence indicates that
-adding or removing alternatives can change how attractive the existing
-alternatives appear. Such behaviour is described as a violation of the
-Independence of Irrelevant Alternatives property
-\citep{seshadri2019}.
+\label{sec:motivation}
+
+It is usually seen that people do not always evaluate alternative options in isolation. The other
+options presented alongside it can change how attractive it appears and can be influenced.
+An option may lose support when a similar alternative is introduced,
+also can gain support when a poor comparison is added, or can become more appealing
+when it occupies the middle of a range. These behaviours are known as
+\emph{context effects}. And, three important examples are the attraction,
+similarity and compromise effects.
+
+\subsection{Attraction Effect: The Tesla Illustration}
+
+Can a product appear more reasonable without becoming cheaper?
+Consider Tesla's Roadster reservation options. Reuters reported
+that Tesla demonstrated thruster-assisted aerial manoeuvres on
+15 October 2026, with US\$50,000 and US\$250,000 deposits for the
+Performance and Thrust variants, respectively, and an invite-only
+Rocket variant. Shares were reported up 5\% in premarket trading
+the next day.\footnote{Reuters, \textit{Tesla's new Roadster turns in air
+with SpaceX thrusters, won't land until 2028}, 15 October 2026,
+updated 16 October 2026; available via
+\href{https://live.euronext.com/en/financial-news/teslas-new-roadster-turns-air-spacex-thrusters-wont-land-until-2028}{Euronext}.
+These are reservation deposits, not final prices. The stock movement
+does not establish that a decoy effect occurred or caused the rise.}
+
+A person may initially consider US\$50,000 expensive. After seeing
+the larger deposit and the flying-car presentation, the same amount
+may feel more reasonable. The product has not become cheaper;
+the comparison has changed.
+
+\begin{figure}[H]
+\singlespacing
+    \centering
+    \begin{minipage}{\textwidth}
+    \singlespacing
+    \centering
+    {\color{motGreen}\large\bfseries Same deposit. Different context.\par}
+    \vspace{2mm}
+    {\small Tesla Roadster: three contrasting reservation options\par}
+    \vspace{5mm}
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        {\bfseries\color{motOrange}ROCKET\par}
+        \vspace{3mm}
+        \motivationcar{motOrange}\par
+        {\color{motBlue}\small\(\downarrow\qquad\downarrow\)\par}
+        \vspace{1mm}
+        \textbf{No amount listed}\\[1mm]
+        {\small Invite-only variant\\Flight-system concept}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        {\bfseries\color{motBlue}THRUST\par}
+        \vspace{3mm}
+        \motivationcar{motBlue}\par
+        {\small\strut\par}
+        \vspace{1mm}
+        \textbf{US\$250,000}\\[1mm]
+        {\small Reservation deposit\\Acceleration thrusters}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.31\linewidth}
+        \centering
+        {\bfseries\color{motGreen}PERFORMANCE\par}
+        \vspace{3mm}
+        \motivationcar{motGreen}\par
+        {\small\strut\par}
+        \vspace{1mm}
+        \textbf{US\$50,000}\\[1mm]
+        {\small Reservation deposit\\Lower-deposit option}
+    \end{minipage}
+    \par\vspace{5mm}
+    \begingroup
+    \setlength{\fboxsep}{8pt}
+    % \colorbox{motGreen!7}{%
+    %     \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    %         \centering\small
+    %         \textbf{The behavioural question}\\[2mm]
+    %         Could the US\$50,000 deposit feel more reasonable
+    %         after seeing the other options?\\[2mm]
+    %         \textit{}
+    %     }%
+    % }
+    \endgroup
+    \end{minipage}
+    \caption[Tesla Roadster as motivation for context-dependent evaluation]{
+    Tesla Roadster as motivation for context-dependent evaluation.
+    The cars are schematic illustrations, not technical drawings.
+    Reservation information follows the Reuters report cited in the text.
+    }
+    \label{fig:motivation-tesla-context}
+\end{figure}
+
+This provides an intuition for how an additional option can make
+another option more attractive. In the classical \emph{attraction}
+or \emph{decoy effect}, the added option is dominated by a target
+alternative but not by its competitor, and its presence increases
+the target's choice probability \citep{huber1982motivation}.
+
+\subsection{Similarity Effect: The Red Bus and Blue Bus}
+
+Now consider someone travelling from IIT Madras to the airport.
+Initially, the available options are a car and a red bus. Suppose
+that half of the travellers choose each option. A blue bus is then
+introduced with the same route, fare, comfort and travel time as
+the red bus; only its colour differs.
+
+If travellers regard the two buses as interchangeable, the blue bus
+may mainly attract people who would otherwise have taken the red bus.
+For illustration, the car's share may remain at 50\%, while the two
+buses each receive 25\%. The new option draws disproportionately
+from its similar alternative, rather than equally from all options.
+This illustrates the \emph{similarity effect}, which motivates
+choice models that account for shared attributes \citep{tversky1972motivation}.
+
+\begin{figure}[H]
+\singlespacing
+\centering
+\begin{minipage}{\textwidth}
+\singlespacing\centering
+{\large\bfseries\color{motBlue}A new colour need not create a new preference.\par}
+\vspace{5mm}
+\begin{minipage}[t]{0.43\linewidth}
+\centering\textbf{Before: two options}\par\vspace{4mm}
+\begin{tabular}{cc}
+\resizebox{2cm}{!}{\motivationcar{motGreen}} & \motivationbus{red!70!black}\\[2mm]
+Car & Red bus\\[1mm]
+\textbf{50\%} & \textbf{50\%}
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.08\linewidth}
+\centering\vspace{12mm}\(\longrightarrow\)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\centering\textbf{After: a similar bus is added}\par\vspace{4mm}
+\begin{tabular}{ccc}
+\resizebox{1.5cm}{!}{\motivationcar{motGreen}} &
+\resizebox{1.5cm}{!}{\motivationbus{red!70!black}} &
+\resizebox{1.5cm}{!}{\motivationbus{motBlue}}\\[2mm]
+Car & Red bus & Blue bus\\[1mm]
+\textbf{50\%} & \textbf{25\%} & \textbf{25\%}
+\end{tabular}
+\end{minipage}
+\par\vspace{5mm}
+{\small\color{motBlue}The two buses share the original bus demand.\par}
+\end{minipage}
+\caption[Illustration of the similarity effect]{Illustrative choice shares
+for the red-bus--blue-bus example. The percentages explain a possible
+similarity effect; they are not estimates from transport data.}
+\label{fig:motivation-similarity}
+\end{figure}
+
+The important point is not simply that the red bus loses passengers.
+It is that the loss depends on how similar the new option is to it.
+The relationship between alternatives therefore matters for prediction.
+
+\subsection{Compromise Effect: Choosing a Camera}
+
+Consider a buyer choosing between a basic camera costing US\$300
+and a more capable camera costing US\$600. The second camera offers
+better image quality, but it is also the more expensive option.
+Now add a professional camera costing US\$1,200 with still higher
+image quality. The US\$600 camera now occupies the middle position:
+it offers more quality than the basic model at a lower price than
+the professional model.
+
+The buyer may consequently regard the US\$600 camera as a balanced
+choice. If its share relative to the US\$300 camera increases when
+the premium alternative is introduced, this illustrates the
+\emph{compromise effect}. An alternative becomes more attractive
+because it lies between the extremes \citep{simonson1989motivation}.
+
+\begin{figure}[H]
+\singlespacing
+\centering
+\begin{minipage}{\textwidth}
+\singlespacing\centering
+{\large\bfseries\color{motOrange}The same camera becomes the middle option.\par}
+\vspace{5mm}
+\begin{minipage}[t]{0.30\linewidth}
+\centering\textbf{Basic}\par\vspace{3mm}
+\motivationcamera{motBlue}\par\vspace{3mm}
+\textbf{US\$300}\\[1mm]
+Lower image quality\\Lower price
+\end{minipage}\hfill
+\begin{minipage}[t]{0.34\linewidth}
+\centering\colorbox{motGreen!10}{\strut\textbf{Enthusiast: compromise}}\par\vspace{3mm}
+\motivationcamera{motGreen}\par\vspace{3mm}
+\textbf{US\$600}\\[1mm]
+Intermediate quality\\Intermediate price
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\linewidth}
+\centering\textbf{Professional: added}\par\vspace{3mm}
+\motivationcamera{motOrange}\par\vspace{3mm}
+\textbf{US\$1,200}\\[1mm]
+Higher image quality\\Higher price
+\end{minipage}
+\par\vspace{5mm}
+{\small\color{motGreen}Originally the expensive option;
+now a compromise between price and quality.\par}
+\end{minipage}
+\caption[Illustration of the compromise effect]{A hypothetical camera
+comparison. Prices and quality levels are illustrative. The effect
+concerns a change in relative choice share after adding the premium
+option, not merely the existence of a middle-priced product.}
+\label{fig:motivation-compromise}
+\end{figure}
+
+These three effects show different ways in which the available menu
+can influence choice. A similar alternative competes for the same
+support, a dominated comparison can favour a target, and an extreme
+alternative can make another option a compromise. This motivates
+learning preferences through interactions between alternatives,
+rather than assigning each item an attractiveness that is independent
+of its context. The Context-Dependent Model provides a framework
+for studying such interactions \citep{seshadri2019}.
+
 % \section{Objectives}
 \chapter{Background and Choice Models}
 \section{Choice Data and Choice Sets}
 Let \(\X\) denote the universal set of alternatives. A choice set is a
 subset of \(\X\) containing the alternatives available to a decision-maker
 at a particular time.
-For the commute-mode example, the universal set is
+As a separate example, consider travel from IIT Madras to the
+airport. The universal set of transport alternatives is
 \begin{equation}
     \X=
     \{
@@ -341,695 +645,6 @@ The probability obtained using these centred scores is
 Thus, adding the same constant to every score does not change the choice
 probabilities. The zero-sum constraint selects one representative from all
 score vectors that produce the same probabilities.
-% =========================================================
-% CHAPTER 3
-% =========================================================
-% =========================================================
-% CHAPTER 3
-% Cleaned version through the full-rank CDM reparameterisation
-% =========================================================
-\chapter{From Multinomial Logit to Context-Dependent Choice Models}
-\section{Universal Logit Representation}
-The universal logit model provides a framework for modelling
-choice probabilities \citep{mcfadden1975}.
-In a universal logit model, the utility of an alternative can depend on the
-choice set in which it appears. Instead of assigning only one fixed utility to
-an alternative, the model allows it to have different utilities in different
-contexts.
-The probability of selecting $x$ from $C$ is
-\begin{equation}
-    P(x\mid C)
-    =
-    \frac{\exp(u(x\mid C))}
-    {\displaystyle\sum_{y\in C}\exp(u(y\mid C))}.
-    \label{eq:context-logit}
-\end{equation}
-An identification constraint can be imposed separately for each choice set:
-\begin{equation}
-    \sum_{y\in C}u(y\mid C)=0,
-    \qquad
-    \text{for every } C\subseteq\X.
-\end{equation}
-\section{Decomposition of Context-Dependent Utility}
-\subsection{Statement of Lemma 1}
-\begin{lemma}[Decomposition of context-dependent utility]Related approaches also model the influence of competing
-alternatives on choice probabilities, including the
-market-share framework proposed by Batsell and Polking
-\citep{batsell1985}.
-For a universal logit model, the context-dependent utility $u(x\mid C)$ can
-be written as a sum of terms indexed by subsets $B$ of
-$C\setminus\{x\}$ \citep{seshadri2019}:
-\begin{equation}
-    u(x\mid C)
-    =
-    \sum_{B\subseteq C\setminus\{x\}}v(x\mid B).
-    \label{eq:utility-decomposition}
-\end{equation}
-Equivalently,
-\begin{equation}
-\begin{split}
-    u(x\mid C)
-    &=
-    v(x)
-    +
-    \sum_{y\in C\setminus\{x\}}v(x\mid\{y\}) \\
-    &\quad+
-    \sum_{\{y,z\}\subseteq C\setminus\{x\}}
-    v(x\mid\{y,z\})
-    +\cdots.
-\end{split}
-\end{equation}
-The parameters satisfy
-\begin{equation}
-    \sum_{x\notin B}v(x\mid B)=0
-    \qquad
-    \text{for every } B\subseteq\X.
-    \label{eq:decomposition-constraint}
-\end{equation}
-\end{lemma}
-\subsection{Interpretation of the Different Orders}
-The term $v(x)$ represents the intrinsic preference associated with
-alternative $x$. It does not depend on the other alternatives present in the
-choice set.
-The term $v(x\mid\{z\})$ represents the contextual contribution of
-alternative $z$ to the utility of alternative $x$. Similarly, a term such as
-$v(x\mid\{y,z\})$ represents a higher-order interaction involving the joint
-presence of alternatives $y$ and $z$.
-\subsection{Worked Example}
-Consider the choice set
-\begin{equation}
-    A=\{C,T,Bi\}.
-\end{equation}
-The subsets of $A$ are
-\begin{equation}
-\begin{split}
-    \emptyset,\;
-    \{C\},\;
-    \{T\},\;
-    \{Bi\},\;
-    \{C,T\},\;
-    \{T,Bi\},\;
-    \{Bi,C\},\;
-    \{C,T,Bi\}.
-\end{split}
-\end{equation}
-The utility expansions are
-\begin{align*}
-    u(C\mid A)
-    &=v(C)+v(C\mid\{T\})+v(C\mid\{Bi\})+v(C\mid\{T,Bi\}),\\
-    u(T\mid A)
-    &=v(T)+v(T\mid\{C\})+v(T\mid\{Bi\})+v(T\mid\{C,Bi\}),\\
-    u(Bi\mid A)
-    &=v(Bi)+v(Bi\mid\{C\})+v(Bi\mid\{T\})+v(Bi\mid\{C,T\}).
-\end{align*}
-The corresponding constraints are
-\begin{align*}
-    v(C)+v(T)+v(Bi)&=0,\label{eq:constraint-empty}\\
-    v(T\mid\{C\})+v(Bi\mid\{C\})&=0,\\
-    v(C\mid\{T\})+v(Bi\mid\{T\})&=0,\\
-    v(C\mid\{Bi\})+v(T\mid\{Bi\})&=0,\\
-    v(C\mid\{T,Bi\})&=0,\\
-    v(T\mid\{C,Bi\})&=0,\\
-    v(Bi\mid\{C,T\})&=0.
-\end{align*}
-The final three constraints force the highest-order terms to zero. Therefore,
-the utilities reduce to
-\begin{align*}
-    u(C\mid A)
-    &=v(C)+v(C\mid\{T\})+v(C\mid\{Bi\}),\\
-    u(T\mid A)
-    &=v(T)+v(T\mid\{C\})+v(T\mid\{Bi\}),\\
-    u(Bi\mid A)
-    &=v(Bi)+v(Bi\mid\{C\})+v(Bi\mid\{T\}).
-\end{align*}
-There are nine remaining parameters and four independent constraints. Hence,
-the number of free parameters is
-\begin{equation}
-    9-4=5.
-    \label{eq:three-alternative-free-parameters}
-\end{equation}
-\section{Hierarchy of Choice Models}
-The decomposition gives a hierarchy of choice models. A lower-order model
-retains simpler contextual interactions, while a higher-order model allows the
-utility of an alternative to depend on larger subsets of the choice set.
-Increasing the order makes the model more flexible, but also increases the
-number of parameters that must be estimated.
-\subsection{The Model Classes $\mathcal{M}_p$}
-Let $\mathcal{M}_p$ denote the model obtained by retaining utility terms up to
-order $p$ and setting all higher-order terms equal to zero. This produces the
-nested hierarchy
-\begin{equation}
-    \mathcal{M}_1
-    \subseteq
-    \mathcal{M}_2
-    \subseteq
-    \cdots
-    \subseteq
-    \mathcal{M}_{n-1}.
-\end{equation}
-The first-order model retains only $v(x)$. The second-order model additionally
-retains terms of the form $v(x\mid\{z\})$. Higher-order models include terms
-involving larger subsets of alternatives.
-\subsection{Number of Free Parameters}
-For the second-order model, there are $n$ intrinsic parameters of the form
-$v(x)$ and $n(n-1)$ contextual parameters of the form
-$v(x\mid\{z\})$, where $x\neq z$. Thus, before applying the constraints,
-the number of parameters is
-\begin{equation}
-    n+n(n-1)=n^2.
-\end{equation}
-The intrinsic parameters satisfy one constraint:
-\begin{equation}
-    \sum_{x\in\X}v(x)=0.
-\end{equation}
-For every $z\in\X$, the contextual parameters satisfy
-\begin{equation}
-    \sum_{x\in\X\setminus\{z\}}v(x\mid\{z\})=0.
-\end{equation}
-There are $n$ contextual constraints. Therefore, the total number of
-constraints is $n+1$, and the number of free parameters is
-\begin{equation}
-    n^2-(n+1)=n^2-n-1.
-    \label{eq:second-order-parameter-count}
-\end{equation}
-
-\section{Context-Dependent Random Utility Model}
-The first-order model does not allow the utility of an alternative to change
-when other alternatives are added to or removed from the choice set. To
-represent such context effects without retaining every higher-order
-interaction, we consider the second-order model $\mathcal{M}_2$.
-\subsection{Second-Order Truncation}
-Starting from the universal logit decomposition,
-\begin{equation}
-\begin{split}
-    u(x\mid C)
-    &=v(x)
-    +\sum_{z\in C\setminus\{x\}}v(x\mid\{z\})\\
-    &\quad+
-    \sum_{\{y,z\}\subseteq C\setminus\{x\}}v(x\mid\{y,z\})
-    +\cdots,
-\end{split}
-\end{equation}
-the second-order model sets all terms involving two or more contextual
-alternatives equal to zero. Hence,
-\begin{equation}
-    u(x\mid C)
-    =
-    v(x)+\sum_{z\in C\setminus\{x\}}v(x\mid\{z\}).
-    \label{eq:second-order-truncation}
-\end{equation}
-The corresponding choice probability is
-\begin{equation}
-    P(x\mid C)
-    =
-    \frac{
-        \exp\left(
-            v(x)+\displaystyle\sum_{z\in C\setminus\{x\}}
-            v(x\mid\{z\})
-        \right)
-    }{
-        \displaystyle\sum_{y\in C}
-        \exp\left(
-            v(y)+\sum_{z\in C\setminus\{y\}}
-            v(y\mid\{z\})
-        \right)
-    }.
-    \label{eq:second-order-choice-probability}
-\end{equation}
-Here, $v(x)$ represents the intrinsic preference associated with $x$, while
-$v(x\mid\{z\})$ represents the contribution of context alternative $z$ to
-the utility of $x$.
-\subsection{Reparameterisation of the Model}
-The second-order formulation contains two types of parameters: the intrinsic
-parameters $v(x)$ and the contextual parameters $v(x\mid\{z\})$. These can
-be combined into a single set of pairwise parameters. For $x\neq z$, define
-\begin{equation}
-    u_{xz}=v(x\mid\{z\})-v(z).
-    \label{eq:cdm-reparameterisation}
-\end{equation}
-Here, $x$ is the target alternative and $z$ is the context alternative. Using
-this definition, the reparameterised utility is
-\begin{align*}
-    \widetilde{u}(x\mid C)
-    &=\sum_{z\in C\setminus\{x\}}u_{xz}\\
-    &=\sum_{z\in C\setminus\{x\}}
-      \left(v(x\mid\{z\})-v(z)\right)\\
-    &=v(x)+\sum_{z\in C\setminus\{x\}}v(x\mid\{z\})
-      -\sum_{z\in C}v(z)\\
-    &=u(x\mid C)-\sum_{z\in C}v(z).
-    \label{eq:reparameterised-utility}
-\end{align*}
-The term $\sum_{z\in C}v(z)$ depends only on the choice set $C$ and is the
-same for every candidate in that choice set. Subtracting the same quantity
-from every candidate utility does not change the softmax probabilities:
-\begin{equation}
-    \frac{\exp(q_x-a)}{\sum_{y\in C}\exp(q_y-a)}
-    =
-    \frac{\exp(q_x)}{\sum_{y\in C}\exp(q_y)}.
-\end{equation}
-Therefore, reparameterisation changes the form of the parameters without
-changing the choice probabilities.
-\subsection{CDM Choice Probability}
-After reparameterisation, the utility of alternative $x$ in choice set $C$ is
-\begin{equation}
-    \widetilde{u}(x\mid C)
-    =
-    \sum_{z\in C\setminus\{x\}}u_{xz}.
-    \label{eq:cdm-utility}
-\end{equation}
-Therefore, the CDM choice probability is
-\begin{equation}
-    P(x\mid C)
-    =
-    \frac{
-        \exp\left(
-            \displaystyle\sum_{z\in C\setminus\{x\}}u_{xz}
-        \right)
-    }{
-        \displaystyle\sum_{y\in C}
-        \exp\left(
-            \sum_{z\in C\setminus\{y\}}u_{yz}
-        \right)
-    }.
-    \label{eq:full-rank-cdm-probability}
-\end{equation}
-\subsection{Interpretation of the Parameters}
-The parameter $u_{xz}$ represents the effect of context alternative $z$ on
-target alternative $x$. For example, $u_{\mathrm{Car},\mathrm{Bus}}$
-represents the contextual effect of Bus on the utility associated with Car.
-In general, $u_{xz}$ and $u_{zx}$ can be different because they represent
-effects in opposite directions.
-\subsection{Number of Parameters}
-The reparameterised parameters can be arranged in a matrix
-$U\in\R^{n\times n}$. The diagonal entries are set to zero because an
-alternative is not treated as its own context:
-\begin{equation}
-    u_{xx}=0.
-\end{equation}
-Therefore, $U$ contains
-\begin{equation}
-    n^2-n=n(n-1)
-\end{equation}
-off-diagonal parameters. These parameters satisfy the identification
-constraint
-\begin{equation}
-    \sum_{x\in\X}
-    \sum_{z\in\X\setminus\{x\}}u_{xz}=0.
-    \label{eq:cdm-identification-constraint}
-\end{equation}
-Hence, the number of free parameters is
-\begin{equation}
-    n(n-1)-1=n^2-n-1.
-\end{equation}
-This agrees with the count obtained from the original second-order
-formulation in \cref{eq:second-order-parameter-count}.
-For example, suppose $\X=\{A,B,C\}$. Then
-\begin{equation}
-    U=
-    \begin{pmatrix}
-        0      & u_{AB} & u_{AC}\\
-        u_{BA} & 0      & u_{BC}\\
-        u_{CA} & u_{CB} & 0
-    \end{pmatrix}.
-\end{equation}
-The matrix has six off-diagonal parameters. After applying the constraint
-\begin{equation}
-    u_{AB}+u_{AC}+u_{BA}+u_{BC}+u_{CA}+u_{CB}=0,
-\end{equation}
-the number of free parameters is
-\begin{equation}
-    6-1=5.
-\end{equation}
-This is consistent with the five free parameters obtained in
-\cref{eq:three-alternative-free-parameters}.
-
-
-\section{Low-Rank Context-Dependent Model}
-\label{sec:low-rank-cdm}
-
-In the full context-dependent model, the parameter $u_{xz}$
-represents the effect of context alternative $z$ on target
-alternative $x$. There are $n(n-1)$ off-diagonal interaction
-parameters for $n$ alternatives. The low-rank model instead
-constructs these interactions from smaller target and context
-vectors.
-
-Each alternative $x$ has a target vector $t_x$ and a context
-vector $c_x$, each with $r$ components. For two distinct
-alternatives, their interaction is
-\begin{equation}
-    u_{xz}=t_x^\top c_z,
-    \qquad x\neq z.
-    \label{eq:low-rank-interaction}
-\end{equation}
-
-The value $r$ is selected before fitting the model. The
-target and context vectors are parameters learned from choice
-data; they are not observed features supplied in the dataset.
-
-If the target vectors form the rows of $T$ and the context
-vectors form the rows of $C$, their matrix product is
-\begin{equation}
-    M=TC^\top,
-    \qquad T,C\in\R^{n\times r}.
-    \label{eq:low-rank-product}
-\end{equation}
-
-Rows of $M$ correspond to targets and columns correspond to
-contexts. Its off-diagonal entries are the CDM interactions.
-An alternative is not its own context, so diagonal entries
-are ignored in computing choice probabilities.
-
-The factor product $M$ has rank at most $r$. Setting its
-diagonal to zero may change the matrix rank; therefore, the
-rank restriction refers to the factor product $TC^\top$.
-
-\subsection{Worked Example: Chai, Coffee, and Juice}
-\label{subsec:low-rank-worked-example}
-
-Consider three alternatives: Chai ($A$), Coffee ($B$), and
-Juice ($J$). We use $J$ for Juice so that $C$ can continue
-to denote the context-factor matrix. The same six observed
-choices will be used for ranks one, two, and three.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Choice observations used throughout the example.}
-    \label{tab:low-rank-example-data}
-    \begin{tabular}{ccc}
-        \toprule
-        Observation & Available items & Chosen item\\
-        \midrule
-        1 & $\{A,B\}$   & $A$\\
-        2 & $\{A,B\}$   & $A$\\
-        3 & $\{A,B\}$   & $B$\\
-        4 & $\{A,J\}$   & $J$\\
-        5 & $\{B,J\}$   & $B$\\
-        6 & $\{A,B,J\}$ & $B$\\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-The dataset tells us which items were available and which
-one was chosen. It does not give us target vectors, context
-vectors, or an interaction matrix. The following values
-are initial values chosen to demonstrate the calculations;
-they are not estimates fitted to the six observations.
-
-For a choice set $S$, the score of an available item $x$
-is the sum of the interactions contributed by the other
-items in $S$:
-\begin{equation}
-    s_x(S)=\sum_{z\in S\setminus\{x\}}u_{xz},
-    \qquad
-    P(x\mid S)=
-    \frac{\exp(s_x(S))}
-    {\sum_{y\in S}\exp(s_y(S))}.
-    \label{eq:low-rank-score-probability}
-\end{equation}
-
-\subsection{Rank One}
-
-For rank one, every target vector and context vector
-contains one number. We begin with the values used in
-the handwritten example.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Initial factor values for rank one.}
-    \label{tab:low-rank-one-factors}
-    \begin{tabular}{lcc}
-        \toprule
-        Item & Target value & Context value\\
-        \midrule
-        Chai ($A$)   & $0.2$ & $0.3$\\
-        Coffee ($B$) & $0.4$ & $0.5$\\
-        Juice ($J$)  & $0.1$ & $0.2$\\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-In the order $A,B,J$, the factors and their product are
-\begin{equation}
-    T_1=
-    \begin{pmatrix}0.2\\0.4\\0.1\end{pmatrix},
-    \qquad
-    C_1=
-    \begin{pmatrix}0.3\\0.5\\0.2\end{pmatrix},
-    \qquad
-    T_1C_1^\top=
-    \begin{pmatrix}
-        0.06 & 0.10 & 0.04\\
-        0.12 & 0.20 & 0.08\\
-        0.03 & 0.05 & 0.02
-    \end{pmatrix}.
-    \label{eq:rank-one-example-product}
-\end{equation}
-
-For example, the effect of Coffee as context on Chai
-as target is $u_{AB}=0.2(0.5)=0.10$. In the reverse
-direction, $u_{BA}=0.4(0.3)=0.12$. These two effects
-need not be equal.
-
-The diagonal entries of the product are unused. Thus,
-the interactions relevant to choices are
-\begin{equation}
-    U_1=
-    \begin{pmatrix}
-        0    & 0.10 & 0.04\\
-        0.12 & 0    & 0.08\\
-        0.03 & 0.05 & 0
-    \end{pmatrix}.
-    \label{eq:rank-one-example-interactions}
-\end{equation}
-
-In observation 1, the available set is $\{A,B\}$.
-Chai's score is $0.10$, because Coffee is present;
-Coffee's score is $0.12$, because Chai is present.
-Juice is absent and contributes nothing. Hence,
-\begin{equation}
-    P_1(A\mid\{A,B\})
-    =\frac{e^{0.10}}{e^{0.10}+e^{0.12}}
-    \approx 0.495,
-    \qquad
-    P_1(B\mid\{A,B\})\approx 0.505.
-    \label{eq:rank-one-first-choice}
-\end{equation}
-
-The observed choice was Chai, even though these initial
-parameters assign Coffee a slightly higher probability.
-A probabilistic model does not require the most probable
-item to be chosen in every observation.
-
-For observation 6, all three items are available.
-Chai's score is $0.10+0.04=0.14$, Coffee's score is
-$0.12+0.08=0.20$, and Juice's score is
-$0.03+0.05=0.08$. The probabilities of Chai, Coffee,
-and Juice are approximately $0.3329$, $0.3535$, and
-$0.3135$, respectively. Coffee was the observed choice.
-
-\subsection{Rank Two}
-
-For rank two, each item receives two target components
-and two context components. We retain the rank-one
-values as the first column and add illustrative second
-components. This makes the effect of increasing the
-dimension visible without changing the dataset.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Illustrative initial factor values for rank two.}
-    \label{tab:low-rank-two-factors}
-    \begin{tabular}{lcc}
-        \toprule
-        Item & Target vector & Context vector\\
-        \midrule
-        Chai ($A$)   & $(0.2,\;0.1)$ & $(0.3,\;0.2)$\\
-        Coffee ($B$) & $(0.4,\;0.2)$ & $(0.5,\;0.1)$\\
-        Juice ($J$)  & $(0.1,\;0.3)$ & $(0.2,\;0.4)$\\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-The factors now have two columns, and their product is
-\begin{equation}
-    T_2=
-    \begin{pmatrix}
-        0.2 & 0.1\\
-        0.4 & 0.2\\
-        0.1 & 0.3
-    \end{pmatrix},
-    \qquad
-    C_2=
-    \begin{pmatrix}
-        0.3 & 0.2\\
-        0.5 & 0.1\\
-        0.2 & 0.4
-    \end{pmatrix},
-    \qquad
-    T_2C_2^\top=
-    \begin{pmatrix}
-        0.08 & 0.11 & 0.08\\
-        0.16 & 0.22 & 0.16\\
-        0.09 & 0.08 & 0.14
-    \end{pmatrix}.
-    \label{eq:rank-two-example-product}
-\end{equation}
-
-For example, the Chai--Coffee interaction now has
-two contributions: $u_{AB}=0.2(0.5)+0.1(0.1)=0.11$.
-Likewise, $u_{BA}=0.4(0.3)+0.2(0.2)=0.16$.
-Only off-diagonal values contribute to the choice scores.
-
-For observation 1, the scores of Chai and Coffee
-are $0.11$ and $0.16$. Therefore,
-\begin{equation}
-    P_2(A\mid\{A,B\})
-    =\frac{e^{0.11}}{e^{0.11}+e^{0.16}}
-    \approx 0.4875,
-    \qquad
-    P_2(B\mid\{A,B\})\approx 0.5125.
-    \label{eq:rank-two-first-choice}
-\end{equation}
-
-For observation 6, Chai's score is $0.11+0.08=0.19$,
-Coffee's score is $0.16+0.16=0.32$, and Juice's score
-is $0.09+0.08=0.17$. Their respective probabilities
-are approximately $0.3206$, $0.3651$, and $0.3143$.
-
-\subsection{Rank Three}
-
-For rank three, each target and context vector has
-three components. We again keep the previous columns
-and add one illustrative component for each item.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Illustrative initial factor values for rank three.}
-    \label{tab:low-rank-three-factors}
-    \begin{tabular}{lcc}
-        \toprule
-        Item & Target vector & Context vector\\
-        \midrule
-        Chai ($A$)   & $(0.2,\;0.1,\;0.3)$ & $(0.3,\;0.2,\;0.1)$\\
-        Coffee ($B$) & $(0.4,\;0.2,\;0.1)$ & $(0.5,\;0.1,\;0.4)$\\
-        Juice ($J$)  & $(0.1,\;0.3,\;0.2)$ & $(0.2,\;0.4,\;0.2)$\\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-The resulting factor product is
-\begin{equation}
-    T_3C_3^\top
-    =
-    \begin{pmatrix}
-        0.2 & 0.1 & 0.3\\
-        0.4 & 0.2 & 0.1\\
-        0.1 & 0.3 & 0.2
-    \end{pmatrix}
-    \begin{pmatrix}
-        0.3 & 0.5 & 0.2\\
-        0.2 & 0.1 & 0.4\\
-        0.1 & 0.4 & 0.2
-    \end{pmatrix}
-    =
-    \begin{pmatrix}
-        0.11 & 0.23 & 0.14\\
-        0.17 & 0.26 & 0.18\\
-        0.11 & 0.16 & 0.18
-    \end{pmatrix}.
-    \label{eq:rank-three-example-product}
-\end{equation}
-
-The second matrix on the left is $C_3^\top$:
-its columns are the context vectors of Chai, Coffee,
-and Juice. For instance, the Chai--Coffee interaction
-has three contributions:
-$u_{AB}=0.2(0.5)+0.1(0.1)+0.3(0.4)=0.23$.
-
-In observation 1, the scores of Chai and Coffee are
-$0.23$ and $0.17$. Thus,
-\begin{equation}
-    P_3(A\mid\{A,B\})
-    =\frac{e^{0.23}}{e^{0.23}+e^{0.17}}
-    \approx 0.5150,
-    \qquad
-    P_3(B\mid\{A,B\})\approx 0.4850.
-    \label{eq:rank-three-first-choice}
-\end{equation}
-
-For observation 6, the scores of Chai, Coffee,
-and Juice are $0.23+0.14=0.37$,
-$0.17+0.18=0.35$, and $0.11+0.16=0.27$.
-The corresponding probabilities are approximately
-$0.3466$, $0.3398$, and $0.3136$.
-
-\subsection{Comparison Across All Six Observations}
-
-For each rank, the factor product gives an interaction
-matrix. We calculate scores for the items available in
-each observation, apply the softmax, and record the
-probability assigned to the item that was actually
-chosen.
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Probability assigned to each observed choice
-    under the illustrative initial values.}
-    \label{tab:low-rank-observed-choice-probabilities}
-    \begin{tabular}{ccccc}
-        \toprule
-        Observation & Chosen item & Rank 1 & Rank 2 & Rank 3\\
-        \midrule
-        1 & $A$ & 0.4950 & 0.4875 & 0.5150\\
-        2 & $A$ & 0.4950 & 0.4875 & 0.5150\\
-        3 & $B$ & 0.5050 & 0.5125 & 0.4850\\
-        4 & $J$ & 0.4975 & 0.5025 & 0.4925\\
-        5 & $B$ & 0.5075 & 0.5200 & 0.5050\\
-        6 & $B$ & 0.3535 & 0.3651 & 0.3398\\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Observations 1, 2, and 3 have the same available set,
-so each rank assigns the same choice probabilities to
-all three. Their chosen-item probabilities differ
-because observations 1 and 2 selected Chai, whereas
-observation 3 selected Coffee.
-
-One way to summarize these six observations is their
-average negative log-likelihood:
-\begin{equation}
-    \overline{\mathcal L}_r
-    =-\frac{1}{6}\sum_{k=1}^{6}
-      \log P_r(y_k\mid S_k).
-    \label{eq:low-rank-example-nll}
-\end{equation}
-
-For the specific initial values above, the average
-negative log-likelihoods are approximately $0.7510$,
-$0.7425$, and $0.7536$ for ranks one, two, and three,
-respectively. These numbers compare only the chosen
-initializations. They are not fitted-model results,
-and they do not show that rank two is inherently
-better than rank three. The factors must first be
-optimized on the observations before their fitted
-likelihoods can be compared.
-
-For three items, rank three no longer provides
-parameter compression relative to an unrestricted
-$3\times3$ factor product. The reason to consider
-small fixed ranks becomes more compelling when the
-number of items grows. On a larger dataset, rank
-selection should be based on validation performance;
-test data should be reserved for the final evaluation.
-
-
-
-
-
-
 \chapter{Bradley--Terry Model and Maximum Likelihood}
 \section{Pairwise Comparison Setting}
 To understand the underlying mechanics of a model for choice data, we
@@ -1306,6 +921,106 @@ pairwise parameter differences. The numerical experiments use this
 gradient-based procedure to estimate the Bradley--Terry parameters from
 the simulated winner--loser observations.
 
+\section{Existence and Uniqueness of the MLE}
+
+\subsection{Ford's Condition}
+
+For the Bradley--Terry model, the existence of a finite maximum
+likelihood estimate depends on the observed comparison outcomes.
+These outcomes can be represented using a directed win graph, in which
+each vertex represents an item and an edge \(i\to j\) indicates that
+item \(i\) has defeated item \(j\).
+
+Ford's condition holds when this directed win graph is strongly
+connected. Equivalently, for every nonempty proper subset of items,
+there must be at least one observed win from an item inside the subset
+against an item outside it, and vice versa.
+
+When Ford's condition holds, the Bradley--Terry maximum likelihood
+estimate is finite. After imposing the centring constraint
+\[
+    \sum_{i=1}^{n}\theta_i=0,
+\]
+the estimate is unique.
+
+\subsection{Case Where a Finite MLE Exists}
+
+In the first experiment, the comparison outcomes are constructed so
+that the directed win graph is strongly connected. Consequently,
+Ford's condition holds.
+
+Figure~\ref{fig:finite-mle-diagnostics} shows the optimization
+behaviour. The negative log-likelihood converges to a finite value,
+while the centred parameter estimates stabilize. This behaviour is
+consistent with the existence of a finite Bradley--Terry MLE.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\textwidth
+        ]{images/experiments/bradley_terry/mle_existence/finite_mle_nll.pdf}
+        \caption{Negative log-likelihood during optimization.}
+        \label{fig:finite-mle-nll}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\textwidth
+        ]{images/experiments/bradley_terry/mle_existence/finite_mle_parameter_trajectories.pdf}
+        \caption{Trajectories of the centred parameters.}
+        \label{fig:finite-mle-parameters}
+    \end{subfigure}
+
+    \caption{Optimization behaviour when Ford's condition holds.}
+    \label{fig:finite-mle-diagnostics}
+\end{figure}
+
+\subsection{Perfect Separation and Nonexistence of a Finite MLE}
+
+In the second experiment, the observed outcomes follow a perfectly
+separated ordering. Although the corresponding undirected comparison
+graph is connected, the directed win graph is not strongly connected.
+Therefore, Ford's condition fails.
+
+As shown in Figure~\ref{fig:nonfinite-mle-diagnostics}, the negative
+log-likelihood continues to decrease, while the range of the estimated
+parameters continues to increase. Thus, the likelihood can be improved
+by increasing the parameter differences, but no finite parameter
+vector attains the maximum likelihood value.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\textwidth
+        ]{images/experiments/bradley_terry/mle_existence/nonfinite_mle_nll.pdf}
+        \caption{Negative log-likelihood under perfect separation.}
+        \label{fig:nonfinite-mle-nll}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[
+            width=\textwidth
+        ]{images/experiments/bradley_terry/mle_existence/nonfinite_mle_parameter_growth.pdf}
+        \caption{Growth of the parameter range.}
+        \label{fig:nonfinite-mle-parameters}
+    \end{subfigure}
+
+    \caption{Optimization behaviour when Ford's condition fails.}
+    \label{fig:nonfinite-mle-diagnostics}
+\end{figure}
+
+These experiments illustrate that ordinary connectivity of the
+comparison graph is not sufficient for the existence of a finite MLE.
+The direction of the observed wins, and hence strong connectivity of
+the directed win graph, is essential.
 \section{Numerical Experiments}
 
 \subsection{Baseline Parameter Recovery}
@@ -1452,106 +1167,6 @@ Thus, in this experimental setting, increasing the amount of observed
 comparison data improves both the average recovery accuracy and the
 consistency of the estimates across independent datasets.
 
-\section{Existence and Uniqueness of the MLE}
-
-\subsection{Ford's Condition}
-
-For the Bradley--Terry model, the existence of a finite maximum
-likelihood estimate depends on the observed comparison outcomes.
-These outcomes can be represented using a directed win graph, in which
-each vertex represents an item and an edge \(i\to j\) indicates that
-item \(i\) has defeated item \(j\).
-
-Ford's condition holds when this directed win graph is strongly
-connected. Equivalently, for every nonempty proper subset of items,
-there must be at least one observed win from an item inside the subset
-against an item outside it, and vice versa.
-
-When Ford's condition holds, the Bradley--Terry maximum likelihood
-estimate is finite. After imposing the centring constraint
-\[
-    \sum_{i=1}^{n}\theta_i=0,
-\]
-the estimate is unique.
-
-\subsection{Case Where a Finite MLE Exists}
-
-In the first experiment, the comparison outcomes are constructed so
-that the directed win graph is strongly connected. Consequently,
-Ford's condition holds.
-
-Figure~\ref{fig:finite-mle-diagnostics} shows the optimization
-behaviour. The negative log-likelihood converges to a finite value,
-while the centred parameter estimates stabilize. This behaviour is
-consistent with the existence of a finite Bradley--Terry MLE.
-
-\begin{figure}[H]
-    \centering
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth
-        ]{images/experiments/bradley_terry/mle_existence/finite_mle_nll.pdf}
-        \caption{Negative log-likelihood during optimization.}
-        \label{fig:finite-mle-nll}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth
-        ]{images/experiments/bradley_terry/mle_existence/finite_mle_parameter_trajectories.pdf}
-        \caption{Trajectories of the centred parameters.}
-        \label{fig:finite-mle-parameters}
-    \end{subfigure}
-
-    \caption{Optimization behaviour when Ford's condition holds.}
-    \label{fig:finite-mle-diagnostics}
-\end{figure}
-
-\subsection{Perfect Separation and Nonexistence of a Finite MLE}
-
-In the second experiment, the observed outcomes follow a perfectly
-separated ordering. Although the corresponding undirected comparison
-graph is connected, the directed win graph is not strongly connected.
-Therefore, Ford's condition fails.
-
-As shown in Figure~\ref{fig:nonfinite-mle-diagnostics}, the negative
-log-likelihood continues to decrease, while the range of the estimated
-parameters continues to increase. Thus, the likelihood can be improved
-by increasing the parameter differences, but no finite parameter
-vector attains the maximum likelihood value.
-
-\begin{figure}[H]
-    \centering
-
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth
-        ]{images/experiments/bradley_terry/mle_existence/nonfinite_mle_nll.pdf}
-        \caption{Negative log-likelihood under perfect separation.}
-        \label{fig:nonfinite-mle-nll}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[t]{0.48\textwidth}
-        \centering
-        \includegraphics[
-            width=\textwidth
-        ]{images/experiments/bradley_terry/mle_existence/nonfinite_mle_parameter_growth.pdf}
-        \caption{Growth of the parameter range.}
-        \label{fig:nonfinite-mle-parameters}
-    \end{subfigure}
-
-    \caption{Optimization behaviour when Ford's condition fails.}
-    \label{fig:nonfinite-mle-diagnostics}
-\end{figure}
-
-These experiments illustrate that ordinary connectivity of the
-comparison graph is not sufficient for the existence of a finite MLE.
-The direction of the observed wins, and hence strong connectivity of
-the directed win graph, is essential.
 \section{Comparison of Optimization Methods}
 
 \subsection{Experimental Setup}
@@ -1698,206 +1313,992 @@ size. It should not be interpreted as a general comparison of PyTorch
 and handcrafted optimization, since PyTorch may become advantageous
 for larger models, larger datasets, or GPU-based computation.
 
-\chapter{Experimental Study of the Full Context-Dependent Model}
-\label{chap:full-cdm-experiments}
+% =========================================================
+% CHAPTER 3
+% =========================================================
+% =========================================================
+% CHAPTER 3
+% Cleaned version through the full-rank CDM reparameterisation
+% =========================================================
+\chapter{From Multinomial Logit to Context-Dependent Choice Models}
+\section{Universal Logit Representation}
+The universal logit model provides a framework for modelling
+choice probabilities \citep{mcfadden1975}.
+In a universal logit model, the utility of an alternative can depend on the
+choice set in which it appears. Instead of assigning only one fixed utility to
+an alternative, the model allows it to have different utilities in different
+contexts.
+The probability of selecting $x$ from $C$ is
+\begin{equation}
+    P(x\mid C)
+    =
+    \frac{\exp(u(x\mid C))}
+    {\displaystyle\sum_{y\in C}\exp(u(y\mid C))}.
+    \label{eq:context-logit}
+\end{equation}
+An identification constraint can be imposed separately for each choice set:
+\begin{equation}
+    \sum_{y\in C}u(y\mid C)=0,
+    \qquad
+    \text{for every } C\subseteq\X.
+\end{equation}
+\section{Decomposition of Context-Dependent Utility}
+\subsection{Statement of Lemma 1}
+\begin{lemma}[Decomposition of context-dependent utility]Related approaches also model the influence of competing
+alternatives on choice probabilities, including the
+market-share framework proposed by Batsell and Polking
+\citep{batsell1985}.
+For a universal logit model, the context-dependent utility $u(x\mid C)$ can
+be written as a sum of terms indexed by subsets $B$ of
+$C\setminus\{x\}$ \citep{seshadri2019}:
+\begin{equation}
+    u(x\mid C)
+    =
+    \sum_{B\subseteq C\setminus\{x\}}v(x\mid B).
+    \label{eq:utility-decomposition}
+\end{equation}
+Equivalently,
+\begin{equation}
+\begin{split}
+    u(x\mid C)
+    &=
+    v(x)
+    +
+    \sum_{y\in C\setminus\{x\}}v(x\mid\{y\}) \\
+    &\quad+
+    \sum_{\{y,z\}\subseteq C\setminus\{x\}}
+    v(x\mid\{y,z\})
+    +\cdots.
+\end{split}
+\end{equation}
+The parameters satisfy
+\begin{equation}
+    \sum_{x\notin B}v(x\mid B)=0
+    \qquad
+    \text{for every } B\subseteq\X.
+    \label{eq:decomposition-constraint}
+\end{equation}
+\end{lemma}
+\subsection{Interpretation of the Different Orders}
+The term $v(x)$ represents the intrinsic preference associated with
+alternative $x$. It does not depend on the other alternatives present in the
+choice set.
+The term $v(x\mid\{z\})$ represents the contextual contribution of
+alternative $z$ to the utility of alternative $x$. Similarly, a term such as
+$v(x\mid\{y,z\})$ represents a higher-order interaction involving the joint
+presence of alternatives $y$ and $z$.
+\subsection{Worked Example}
+Consider the choice set
+\begin{equation}
+    A=\{C,T,Bi\}.
+\end{equation}
+The subsets of $A$ are
+\begin{equation}
+\begin{split}
+    \emptyset,\;
+    \{C\},\;
+    \{T\},\;
+    \{Bi\},\;
+    \{C,T\},\;
+    \{T,Bi\},\;
+    \{Bi,C\},\;
+    \{C,T,Bi\}.
+\end{split}
+\end{equation}
+The utility expansions are
+\begin{align*}
+    u(C\mid A)
+    &=v(C)+v(C\mid\{T\})+v(C\mid\{Bi\})+v(C\mid\{T,Bi\}),\\
+    u(T\mid A)
+    &=v(T)+v(T\mid\{C\})+v(T\mid\{Bi\})+v(T\mid\{C,Bi\}),\\
+    u(Bi\mid A)
+    &=v(Bi)+v(Bi\mid\{C\})+v(Bi\mid\{T\})+v(Bi\mid\{C,T\}).
+\end{align*}
+The corresponding constraints are
+\begin{align*}
+    v(C)+v(T)+v(Bi)&=0,\label{eq:constraint-empty}\\
+    v(T\mid\{C\})+v(Bi\mid\{C\})&=0,\\
+    v(C\mid\{T\})+v(Bi\mid\{T\})&=0,\\
+    v(C\mid\{Bi\})+v(T\mid\{Bi\})&=0,\\
+    v(C\mid\{T,Bi\})&=0,\\
+    v(T\mid\{C,Bi\})&=0,\\
+    v(Bi\mid\{C,T\})&=0.
+\end{align*}
+The final three constraints force the highest-order terms to zero. Therefore,
+the utilities reduce to
+\begin{align*}
+    u(C\mid A)
+    &=v(C)+v(C\mid\{T\})+v(C\mid\{Bi\}),\\
+    u(T\mid A)
+    &=v(T)+v(T\mid\{C\})+v(T\mid\{Bi\}),\\
+    u(Bi\mid A)
+    &=v(Bi)+v(Bi\mid\{C\})+v(Bi\mid\{T\}).
+\end{align*}
+There are nine remaining parameters and four independent constraints. Hence,
+the number of free parameters is
+\begin{equation}
+    9-4=5.
+    \label{eq:three-alternative-free-parameters}
+\end{equation}
+\section{Hierarchy of Choice Models}
+The decomposition gives a hierarchy of choice models. A lower-order model
+retains simpler contextual interactions, while a higher-order model allows the
+utility of an alternative to depend on larger subsets of the choice set.
+Increasing the order makes the model more flexible, but also increases the
+number of parameters that must be estimated.
+\subsection{The Model Classes $\mathcal{M}_p$}
+Let $\mathcal{M}_p$ denote the model obtained by retaining utility terms up to
+order $p$ and setting all higher-order terms equal to zero. This produces the
+nested hierarchy
+\begin{equation}
+    \mathcal{M}_1
+    \subseteq
+    \mathcal{M}_2
+    \subseteq
+    \cdots
+    \subseteq
+    \mathcal{M}_{n-1}.
+\end{equation}
+The first-order model retains only $v(x)$. The second-order model additionally
+retains terms of the form $v(x\mid\{z\})$. Higher-order models include terms
+involving larger subsets of alternatives.
+\subsection{Number of Free Parameters}
+For the second-order model, there are $n$ intrinsic parameters of the form
+$v(x)$ and $n(n-1)$ contextual parameters of the form
+$v(x\mid\{z\})$, where $x\neq z$. Thus, before applying the constraints,
+the number of parameters is
+\begin{equation}
+    n+n(n-1)=n^2.
+\end{equation}
+The intrinsic parameters satisfy one constraint:
+\begin{equation}
+    \sum_{x\in\X}v(x)=0.
+\end{equation}
+For every $z\in\X$, the contextual parameters satisfy
+\begin{equation}
+    \sum_{x\in\X\setminus\{z\}}v(x\mid\{z\})=0.
+\end{equation}
+There are $n$ contextual constraints. Therefore, the total number of
+constraints is $n+1$, and the number of free parameters is
+\begin{equation}
+    n^2-(n+1)=n^2-n-1.
+    \label{eq:second-order-parameter-count}
+\end{equation}
 
-\section{Experimental Setup}
-\label{sec:cdm-experimental-setup}
+\section{Context-Dependent Random Utility Model}
+The first-order model does not allow the utility of an alternative to change
+when other alternatives are added to or removed from the choice set. To
+represent such context effects without retaining every higher-order
+interaction, we consider the second-order model $\mathcal{M}_2$.
+\subsection{Second-Order Truncation}
+Starting from the universal logit decomposition,
+\begin{equation}
+\begin{split}
+    u(x\mid C)
+    &=v(x)
+    +\sum_{z\in C\setminus\{x\}}v(x\mid\{z\})\\
+    &\quad+
+    \sum_{\{y,z\}\subseteq C\setminus\{x\}}v(x\mid\{y,z\})
+    +\cdots,
+\end{split}
+\end{equation}
+the second-order model sets all terms involving two or more contextual
+alternatives equal to zero. Hence,
+\begin{equation}
+    u(x\mid C)
+    =
+    v(x)+\sum_{z\in C\setminus\{x\}}v(x\mid\{z\}).
+    \label{eq:second-order-truncation}
+\end{equation}
+The corresponding choice probability is
+\begin{equation}
+    P(x\mid C)
+    =
+    \frac{
+        \exp\left(
+            v(x)+\displaystyle\sum_{z\in C\setminus\{x\}}
+            v(x\mid\{z\})
+        \right)
+    }{
+        \displaystyle\sum_{y\in C}
+        \exp\left(
+            v(y)+\sum_{z\in C\setminus\{y\}}
+            v(y\mid\{z\})
+        \right)
+    }.
+    \label{eq:second-order-choice-probability}
+\end{equation}
+Here, $v(x)$ represents the intrinsic preference associated with $x$, while
+$v(x\mid\{z\})$ represents the contribution of context alternative $z$ to
+the utility of $x$.
 
-% Experimental setup and implementation details will be added later.
+\subsection{Reparameterisation of the Model}
+
+The second-order utility is given by
+\begin{equation}
+u(x\mid C)
+=
+v(x)
++
+\sum_{z\in C\setminus\{x\}}
+v(x\mid\{z\}).
+\end{equation}
+
+For $x\neq z$, define the pairwise interaction parameter as
+\begin{equation}
+u_{xz}=v(x\mid\{z\})-v(z).
+\end{equation}
+
+Equivalently,
+\[
+v(x\mid\{z\})=u_{xz}+v(z).
+\]
+
+Substituting this into the original utility,
+\begin{align}
+u(x\mid C)
+&=
+v(x)
++
+\sum_{z\in C\setminus\{x\}}
+v(x\mid\{z\})
+\\[6pt]
+&=
+v(x)
++
+\sum_{z\in C\setminus\{x\}}u_{xz}
++
+\sum_{z\in C\setminus\{x\}}v(z)
+\\[6pt]
+&=
+\underbrace{
+v(x)+
+\sum_{z\in C\setminus\{x\}}v(z)
+}_{\displaystyle \sum_{z\in C}v(z)}
++
+\sum_{z\in C\setminus\{x\}}u_{xz}
+\\[6pt]
+&=
+\sum_{z\in C}v(z)
++
+\sum_{z\in C\setminus\{x\}}u_{xz}.
+\end{align}
+
+The first term depends only on the choice set $C$
+and is the same for every alternative $x\in C$.
+Since adding or subtracting a common constant
+does not change the softmax probabilities,
+this term can be omitted from the utility
+representation.
+
+Thus, the reparameterised utility becomes
+\begin{equation}
+\boxed{
+u(x\mid C)
+=
+\sum_{z\in C\setminus\{x\}}u_{xz}.
+}
+\end{equation}
+
+Using the reparameterised utility, the choice probability
+of alternative $x$ from choice set $C$ is given by
+
+\begin{align}
+P(x\mid C)
+&=
+\frac{\exp(u(x\mid C))}
+{\sum_{y\in C}\exp(u(y\mid C))}
+\\[6pt]
+&=
+\frac{
+\exp\left(
+\sum_{z\in C\setminus\{x\}}u_{xz}
+\right)
+}{
+\sum_{y\in C}
+\exp\left(
+\sum_{z\in C\setminus\{y\}}u_{yz}
+\right)
+}.
+\end{align}
+
+Thus, the Context-Dependent Model (CDM) is
+expressed as
+
+\begin{equation}
+\boxed{
+P(x\mid C;U)
+=
+\frac{
+\exp\left(
+\sum_{z\in C\setminus\{x\}}u_{xz}
+\right)
+}{
+\sum_{y\in C}
+\exp\left(
+\sum_{z\in C\setminus\{y\}}u_{yz}
+\right)
+}
+}.
+\end{equation}
 
 
-\section{CDM-to-CDM Parameter Recovery}
-\label{sec:cdm-parameter-recovery}
+\subsection{Number of Parameters}
+The reparameterised parameters can be arranged in a matrix
+$U\in\R^{n\times n}$. The diagonal entries are set to zero because an
+alternative is not treated as its own context:
+\begin{equation}
+    u_{xx}=0.
+\end{equation}
+Therefore, $U$ contains
+\begin{equation}
+    n^2-n=n(n-1)
+\end{equation}
+off-diagonal parameters. These parameters satisfy the identification
+constraint
+\begin{equation}
+    \sum_{x\in\X}
+    \sum_{z\in\X\setminus\{x\}}u_{xz}=0.
+    \label{eq:cdm-identification-constraint}
+\end{equation}
+Hence, the number of free parameters is
+\begin{equation}
+    n(n-1)-1=n^2-n-1.
+\end{equation}
+This agrees with the count obtained from the original second-order
+formulation in \cref{eq:second-order-parameter-count}.
+For example, suppose $\X=\{A,B,C\}$. Then
+\begin{equation}
+    U=
+    \begin{pmatrix}
+        0      & u_{AB} & u_{AC}\\
+        u_{BA} & 0      & u_{BC}\\
+        u_{CA} & u_{CB} & 0
+    \end{pmatrix}.
+\end{equation}
+The matrix has six off-diagonal parameters. After applying the constraint
+\begin{equation}
+    u_{AB}+u_{AC}+u_{BA}+u_{BC}+u_{CA}+u_{CB}=0,
+\end{equation}
+the number of free parameters is
+\begin{equation}
+    6-1=5.
+\end{equation}
+This is consistent with the five free parameters obtained in
+\cref{eq:three-alternative-free-parameters}.
 
-\subsection{Baseline Recovery Experiment}
-\label{subsec:cdm-baseline-recovery}
+
+\section{Low-Rank Context-Dependent Model}
+\label{sec:low-rank-cdm}
+
+In the full context-dependent model, the parameter $u_{xz}$
+represents the effect of context alternative $z$ on target
+alternative $x$. There are $n(n-1)$ off-diagonal interaction
+parameters for $n$ alternatives. The low-rank model instead
+constructs these interactions from smaller target and context
+vectors.
+
+Each alternative $x$ has a target vector $t_x$ and a context
+vector $c_x$, each with $r$ components. For two distinct
+alternatives, their interaction is
+\begin{equation}
+    u_{xz}=t_x^\top c_z,
+    \qquad x\neq z.
+    \label{eq:low-rank-interaction}
+\end{equation}
+
+The value $r$ is selected before fitting the model. The
+target and context vectors are parameters learned from choice
+data; they are not observed features supplied in the dataset.
+
+If the target vectors form the rows of $T$ and the context
+vectors form the rows of $C$, their matrix product is
+\begin{equation}
+    M=TC^\top,
+    \qquad T,C\in\R^{n\times r}.
+    \label{eq:low-rank-product}
+\end{equation}
+
+Rows of $M$ correspond to targets and columns correspond to
+contexts. Its off-diagonal entries are the CDM interactions.
+An alternative is not its own context, so diagonal entries
+are ignored in computing choice probabilities.
+
+The factor product $M$ has rank at most $r$. Setting its
+diagonal to zero may change the matrix rank; therefore, the
+rank restriction refers to the factor product $TC^\top$.
+
+\subsection{Worked Example: Chai, Coffee, and Juice}
+\label{subsec:low-rank-worked-example}
+
+Consider three alternatives: Chai ($A$), Coffee ($B$), and
+Juice ($J$). We use $J$ for Juice so that $C$ can continue
+to denote the context-factor matrix. The same six observed
+choices will be used for ranks one, two, and three.
 
 \begin{table}[htbp]
     \centering
-    \caption{Average negative log-likelihood in the baseline CDM-to-CDM recovery experiment.}
-    \label{tab:cdm-baseline-nll}
-    \begin{tabular}{lc}
+    \caption{Choice observations used throughout the example.}
+    \label{tab:low-rank-example-data}
+    \begin{tabular}{ccc}
         \toprule
-        Evaluation & Average NLL \\
+        Observation & Available items & Chosen item\\
         \midrule
-        Uniform baseline---training       & 0.9015 \\
-        True parameters---training        & 0.8275 \\
-        Estimated parameters---training   & 0.8169 \\
-        True parameters---test            & 0.8020 \\
-        Estimated parameters---test       & 0.8190 \\
+        1 & $\{A,B\}$   & $A$\\
+        2 & $\{A,B\}$   & $A$\\
+        3 & $\{A,B\}$   & $B$\\
+        4 & $\{A,J\}$   & $J$\\
+        5 & $\{B,J\}$   & $B$\\
+        6 & $\{A,B,J\}$ & $B$\\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+The dataset tells us which items were available and which
+one was chosen. It does not give us target vectors, context
+vectors, or a CDM parameter matrix. The following values
+are initial values chosen to demonstrate the calculations;
+they are not estimates fitted to the six observations.
+
+For a choice set $S$, the score of an available item $x$
+is the sum of the interactions contributed by the other
+items in $S$:
+\begin{equation}
+    s_x(S)=\sum_{z\in S\setminus\{x\}}u_{xz},
+    \qquad
+    P(x\mid S)=
+    \frac{\exp(s_x(S))}
+    {\sum_{y\in S}\exp(s_y(S))}.
+    \label{eq:low-rank-score-probability}
+\end{equation}
+
+\subsection{Rank One}
+
+For rank one, every target vector and context vector
+contains one number. We begin with the values used in
+the handwritten example.
+
+\begin{table}[htbp]
     \centering
-    \includegraphics[
-        width=\textwidth
-    ]{images/experiments/context_dependent_model/cdm_cdm/01_full_cdm_parameter_recovery.pdf}
-    \caption{Recovery of the full CDM interaction matrix.}
-    \label{fig:full-cdm-parameter-recovery}
-\end{figure}
+    \caption{Initial factor values for rank one.}
+    \label{tab:low-rank-one-factors}
+    \begin{tabular}{lcc}
+        \toprule
+        Item & Target value & Context value\\
+        \midrule
+        Chai ($A$)   & $0.2$ & $0.3$\\
+        Coffee ($B$) & $0.4$ & $0.5$\\
+        Juice ($J$)  & $0.1$ & $0.2$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
+In the order $A,B,J$, the factors and their product are
+\begin{equation}
+    T_1=
+    \begin{pmatrix}0.2\\0.4\\0.1\end{pmatrix},
+    \qquad
+    C_1=
+    \begin{pmatrix}0.3\\0.5\\0.2\end{pmatrix},
+    \qquad
+    T_1C_1^\top=
+    \begin{pmatrix}
+        0.06 & 0.10 & 0.04\\
+        0.12 & 0.20 & 0.08\\
+        0.03 & 0.05 & 0.02
+    \end{pmatrix}.
+    \label{eq:rank-one-example-product}
+\end{equation}
 
-\section{Recovery as the Number of Observations Increases}
-\label{sec:cdm-observation-scaling}
+For example, the effect of Coffee as context on Chai
+as target is $u_{AB}=0.2(0.5)=0.10$. In the reverse
+direction, $u_{BA}=0.4(0.3)=0.12$. These two effects
+need not be equal.
 
-\subsection{Observation-Scaling Results}
-\label{subsec:cdm-observation-scaling-results}
+The diagonal entries of the product are unused. Thus,
+the interactions relevant to choices are
+\begin{equation}
+    U_1=
+    \begin{pmatrix}
+        0    & 0.10 & 0.04\\
+        0.12 & 0    & 0.08\\
+        0.03 & 0.05 & 0
+    \end{pmatrix}.
+    \label{eq:rank-one-example-interactions}
+\end{equation}
+
+In observation 1, the available set is $\{A,B\}$.
+Chai's score is $0.10$, because Coffee is present;
+Coffee's score is $0.12$, because Chai is present.
+Juice is absent and contributes nothing. Hence,
+\begin{equation}
+    P_1(A\mid\{A,B\})
+    =\frac{e^{0.10}}{e^{0.10}+e^{0.12}}
+    \approx 0.495,
+    \qquad
+    P_1(B\mid\{A,B\})\approx 0.505.
+    \label{eq:rank-one-first-choice}
+\end{equation}
+
+The observed choice was Chai, even though these initial
+parameters assign Coffee a slightly higher probability.
+A probabilistic model does not require the most probable
+item to be chosen in every observation.
+
+For observation 6, all three items are available.
+Chai's score is $0.10+0.04=0.14$, Coffee's score is
+$0.12+0.08=0.20$, and Juice's score is
+$0.03+0.05=0.08$. The probabilities of Chai, Coffee,
+and Juice are approximately $0.3329$, $0.3535$, and
+$0.3135$, respectively. Coffee was the observed choice.
+
+\subsection{Rank Two}
+
+For rank two, each item receives two target components
+and two context components. We retain the rank-one
+values as the first column and add illustrative second
+components. This makes the effect of increasing the
+dimension visible without changing the dataset.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Illustrative initial factor values for rank two.}
+    \label{tab:low-rank-two-factors}
+    \begin{tabular}{lcc}
+        \toprule
+        Item & Target vector & Context vector\\
+        \midrule
+        Chai ($A$)   & $(0.2,\;0.1)$ & $(0.3,\;0.2)$\\
+        Coffee ($B$) & $(0.4,\;0.2)$ & $(0.5,\;0.1)$\\
+        Juice ($J$)  & $(0.1,\;0.3)$ & $(0.2,\;0.4)$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The factors now have two columns, and their product is
+\begin{equation}
+    T_2=
+    \begin{pmatrix}
+        0.2 & 0.1\\
+        0.4 & 0.2\\
+        0.1 & 0.3
+    \end{pmatrix},
+    \qquad
+    C_2=
+    \begin{pmatrix}
+        0.3 & 0.2\\
+        0.5 & 0.1\\
+        0.2 & 0.4
+    \end{pmatrix},
+    \qquad
+    T_2C_2^\top=
+    \begin{pmatrix}
+        0.08 & 0.11 & 0.08\\
+        0.16 & 0.22 & 0.16\\
+        0.09 & 0.08 & 0.14
+    \end{pmatrix}.
+    \label{eq:rank-two-example-product}
+\end{equation}
+
+For example, the Chai--Coffee interaction now has
+two contributions: $u_{AB}=0.2(0.5)+0.1(0.1)=0.11$.
+Likewise, $u_{BA}=0.4(0.3)+0.2(0.2)=0.16$.
+Only off-diagonal values contribute to the choice scores.
+
+For observation 1, the scores of Chai and Coffee
+are $0.11$ and $0.16$. Therefore,
+\begin{equation}
+    P_2(A\mid\{A,B\})
+    =\frac{e^{0.11}}{e^{0.11}+e^{0.16}}
+    \approx 0.4875,
+    \qquad
+    P_2(B\mid\{A,B\})\approx 0.5125.
+    \label{eq:rank-two-first-choice}
+\end{equation}
+
+For observation 6, Chai's score is $0.11+0.08=0.19$,
+Coffee's score is $0.16+0.16=0.32$, and Juice's score
+is $0.09+0.08=0.17$. Their respective probabilities
+are approximately $0.3206$, $0.3651$, and $0.3143$.
+
+\subsection{Rank Three}
+
+For rank three, each target and context vector has
+three components. We again keep the previous columns
+and add one illustrative component for each item.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Illustrative initial factor values for rank three.}
+    \label{tab:low-rank-three-factors}
+    \begin{tabular}{lcc}
+        \toprule
+        Item & Target vector & Context vector\\
+        \midrule
+        Chai ($A$)   & $(0.2,\;0.1,\;0.3)$ & $(0.3,\;0.2,\;0.1)$\\
+        Coffee ($B$) & $(0.4,\;0.2,\;0.1)$ & $(0.5,\;0.1,\;0.4)$\\
+        Juice ($J$)  & $(0.1,\;0.3,\;0.2)$ & $(0.2,\;0.4,\;0.2)$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The resulting factor product is
+\begin{equation}
+    T_3C_3^\top
+    =
+    \begin{pmatrix}
+        0.2 & 0.1 & 0.3\\
+        0.4 & 0.2 & 0.1\\
+        0.1 & 0.3 & 0.2
+    \end{pmatrix}
+    \begin{pmatrix}
+        0.3 & 0.5 & 0.2\\
+        0.2 & 0.1 & 0.4\\
+        0.1 & 0.4 & 0.2
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        0.11 & 0.23 & 0.14\\
+        0.17 & 0.26 & 0.18\\
+        0.11 & 0.16 & 0.18
+    \end{pmatrix}.
+    \label{eq:rank-three-example-product}
+\end{equation}
+
+The second matrix on the left is $C_3^\top$:
+its columns are the context vectors of Chai, Coffee,
+and Juice. For instance, the Chai--Coffee interaction
+has three contributions:
+$u_{AB}=0.2(0.5)+0.1(0.1)+0.3(0.4)=0.23$.
+
+In observation 1, the scores of Chai and Coffee are
+$0.23$ and $0.17$. Thus,
+\begin{equation}
+    P_3(A\mid\{A,B\})
+    =\frac{e^{0.23}}{e^{0.23}+e^{0.17}}
+    \approx 0.5150,
+    \qquad
+    P_3(B\mid\{A,B\})\approx 0.4850.
+    \label{eq:rank-three-first-choice}
+\end{equation}
+
+For observation 6, the scores of Chai, Coffee,
+and Juice are $0.23+0.14=0.37$,
+$0.17+0.18=0.35$, and $0.11+0.16=0.27$.
+The corresponding probabilities are approximately
+$0.3466$, $0.3398$, and $0.3136$.
+
+\subsection{Comparison Across All Six Observations}
+
+For each rank, the factor product gives a CDM parameter matrix. We calculate scores for the items available in
+each observation, apply the softmax, and record the
+probability assigned to the item that was actually
+chosen.
 
 \begin{table}[htbp]
     \centering
     \small
-    \caption{Full CDM recovery as the number of observations increases.}
-    \label{tab:cdm-observation-scaling}
-    \resizebox{\textwidth}{!}{
-        \begin{tabular}{rrrrrr}
-            \toprule
-            Observations &
-            Runs &
-            Mean RMSE &
-            RMSE standard deviation &
-            Mean correlation &
-            Mean excess test NLL \\
-            \midrule
-            1,000  & 10 & 0.3243 & 0.0888 & 0.7519 & 0.0100 \\
-            5,000  & 10 & 0.1216 & 0.0321 & 0.9493 & 0.0023 \\
-            10,000 & 10 & 0.0984 & 0.0247 & 0.9673 & 0.0016 \\
-            50,000 & 10 & 0.0482 & 0.0115 & 0.9920 & 0.0003 \\
-            \bottomrule
-        \end{tabular}
-    }
+    \caption{Probability assigned to each observed choice
+    under the illustrative initial values.}
+    \label{tab:low-rank-observed-choice-probabilities}
+    \begin{tabular}{ccccc}
+        \toprule
+        Observation & Chosen item & Rank 1 & Rank 2 & Rank 3\\
+        \midrule
+        1 & $A$ & 0.4950 & 0.4875 & 0.5150\\
+        2 & $A$ & 0.4950 & 0.4875 & 0.5150\\
+        3 & $B$ & 0.5050 & 0.5125 & 0.4850\\
+        4 & $J$ & 0.4975 & 0.5025 & 0.4925\\
+        5 & $B$ & 0.5075 & 0.5200 & 0.5050\\
+        6 & $B$ & 0.3535 & 0.3651 & 0.3398\\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[
-        width=\textwidth
-    ]{images/experiments/context_dependent_model/cdm_cdm/02_recovery_vs_observations.pdf}
-    \caption{Full CDM recovery as the number of observations increases.}
-    \label{fig:cdm-recovery-vs-observations}
-\end{figure}
+Observations 1, 2, and 3 have the same available set,
+so each rank assigns the same choice probabilities to
+all three. Their chosen-item probabilities differ
+because observations 1 and 2 selected Chai, whereas
+observation 3 selected Coffee.
+
+One way to summarize these six observations is their
+average negative log-likelihood:
+\begin{equation}
+    \overline{\mathcal L}_r
+    =-\frac{1}{6}\sum_{k=1}^{6}
+      \log P_r(y_k\mid S_k).
+    \label{eq:low-rank-example-nll}
+\end{equation}
+
+For the specific initial values above, the average
+negative log-likelihoods are approximately $0.7510$,
+$0.7425$, and $0.7536$ for ranks one, two, and three,
+respectively. These numbers compare only the chosen
+initializations. They are not fitted-model results,
+and they do not show that rank two is inherently
+better than rank three. The factors must first be
+optimized on the observations before their fitted
+likelihoods can be compared.
+
+For three items, rank three no longer provides
+parameter compression relative to an unrestricted
+$3\times3$ factor product. The reason to consider
+small fixed ranks becomes more compelling when the
+number of items grows. On a larger dataset, rank
+selection should be based on validation performance;
+test data should be reserved for the final evaluation.
 
 
-\section{Scaling with the Number of Items}
-\label{sec:cdm-item-scaling}
 
-\subsection{Fixed-Observation Results}
-\label{subsec:cdm-fixed-observation-results}
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Full CDM recovery with 50,000 observations as the number of items increases.}
-    \label{tab:cdm-item-scaling}
-    \resizebox{\textwidth}{!}{
-        \begin{tabular}{rrrrrrr}
-            \toprule
-            Items &
-            Free parameters &
-            Runs &
-            Mean RMSE &
-            RMSE standard deviation &
-            Mean correlation &
-            Mean excess test NLL \\
-            \midrule
-            5  & 19    & 5 & 0.0520 & 0.0132 & 0.9843 & 0.0000 \\
-            10 & 89    & 5 & 0.0945 & 0.0114 & 0.9692 & 0.0009 \\
-            20 & 379   & 5 & 0.1683 & 0.0054 & 0.9192 & 0.0052 \\
-            40 & 1,559 & 5 & 0.3303 & 0.0118 & 0.7860 & 0.0190 \\
-            80 & 6,319 & 5 & 0.8017 & 0.0210 & 0.5099 & 0.1152 \\
-            \bottomrule
-        \end{tabular}
-    }
-\end{table}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[
-        width=\textwidth
-    ]{images/experiments/context_dependent_model/cdm_cdm/03_recovery_vs_items.pdf}
-    \caption{Full CDM recovery with a fixed number of observations as the number of items increases.}
-    \label{fig:cdm-recovery-vs-items}
-\end{figure}
-\section{Learning CDM-Generated Choices with a BTL/Luce Model}
-\label{sec:cdm-to-btl}
 
-\subsection{Objective}
-\label{subsec:cdm-to-btl-objective}
+\section{Computational Scaling of the Full and Low-Rank CDM}
+\label{sec:full-low-rank-resource-scaling}
 
-% TODO: State the objective of fitting a context-independent
-% BTL/Luce model to data generated from a full CDM.
-
+The low-rank model uses fewer trainable parameters than the full CDM.
+We now examine how this reduction affects the resources required for
+model fitting as the number of items increases. The experiment compares
+training time, average time per update, parameter storage, and process
+memory. It uses the existing dense-matrix implementations of the models.
 
 \subsection{Experimental Setup}
-\label{subsec:cdm-to-btl-setup}
 
-% TODO: Describe the number of items, choice-set sizes,
-% train--test split, random seeds, and NLL evaluation.
+The number of items was varied over
+$n\in\{250,500,1000,2000,3000,5000\}$. For each item count, we generated
+1,000 observations from a full CDM with parameter scale $0.4$ and
+choice-set sizes two and three. The full model and low-rank models with
+$r\in\{1,2,3\}$ were fitted to the same observations within each repeat.
+Five repeats were performed for every setting, giving 120 successful
+model fits in total. Dataset fingerprints were checked to verify that
+the four models received the same observations within each repeat.
 
+All models were fitted using Adam with learning rate $0.05$ for exactly
+1,000 updates. Computation was performed on the CPU using
+\texttt{float64} and one PyTorch computational thread. The base random
+seed was 20260831. Each fit ran in a separate process, and the order of
+the fits was randomly shuffled.
 
-\subsection{Baseline CDM-to-BTL Comparison}
-\label{subsec:cdm-to-btl-baseline}
+The training time includes the optimization loop. Data generation, model
+construction, and the final loss and gradient evaluation are outside
+this timing interval. Since the update budget is fixed, this experiment
+measures computational cost rather than time to convergence. It also
+does not compare parameter recovery or held-out predictive performance.
 
-% TODO: Describe the initial single-dataset comparison between
-% the uniform baseline, true CDM, and fitted BTL/Luce model.
+\subsection{Number of Trainable Parameters and Parameter Storage}
 
+The full implementation stores an $n\times n$ trainable matrix. The
+low-rank implementation stores two $n\times r$ factor matrices. Thus,
+the numbers of trainable entries are
+\begin{equation}
+    N_{\mathrm{full}}=n^2,
+    \qquad
+    N_{\mathrm{low\text{-}rank}}=2nr.
+    \label{eq:resource-trainable-entries}
+\end{equation}
+These counts describe the entries stored by the implementation. They
+are not the numbers of identifiable free parameters discussed earlier.
+For a fixed rank, the number of trainable entries grows linearly with
+$n$, whereas the full matrix requires quadratic storage.
 
-\subsection{Effect of the Number of Observations}
-\label{subsec:cdm-to-btl-observations}
+For example, at $n=5000$, the full model contains 25,000,000 trainable
+entries. The rank-one, rank-two, and rank-three models contain 10,000,
+20,000, and 30,000 entries, respectively. The rank-one model therefore
+uses 2,500 times fewer trainable entries than the full model.
 
-% TODO: Describe the observation counts and repeated trials.
-
-\input{tables/experiments/context_dependent_model/cdm_btl/01_observation_scaling_summary.tex}
+Each \texttt{float64} entry occupies eight bytes. The storage of the
+trainable tensors, measured in MiB, is therefore
+\begin{equation}
+    S_{\mathrm{parameters}}
+    =\frac{8N_{\mathrm{parameters}}}{2^{20}}.
+    \label{eq:resource-parameter-storage}
+\end{equation}
+This quantity excludes gradients, optimizer states, observations, and
+temporary allocations. It should therefore be distinguished from the
+total memory occupied by the process.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\textwidth]{images/experiments/context_dependent_model/cdm_btl/02_misspecification_gap_vs_observations.pdf}
-    \caption{Predictive performance and test misspecification gap for BTL/Luce models fitted to CDM-generated choice data as the number of observations increases. Points represent means over ten independent runs, and error bars represent one standard deviation.}
-    \label{fig:cdm-btl-observation-scaling}
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/01_parameter_count.pdf}
+        \caption{Number of trainable entries.}
+    \end{subfigure}
+    \par\medskip
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/02_parameter_storage.pdf}
+        \caption{Storage occupied by trainable tensors.}
+    \end{subfigure}
+    \caption{Trainable entries and their tensor storage for the full and low-rank CDM. Storage excludes gradients, optimizer states, data, and temporary allocations.}
+    \label{fig:resource-parameters}
 \end{figure}
 
+\subsection{Training Time and Average Time per Update}
 
-\subsection{Effect of Context-Interaction Strength}
-\label{subsec:cdm-to-btl-context-strength}
+Table~\ref{tab:resource-scaling-summary} reports the mean training time,
+its standard deviation, and the mean sampled peak process memory across
+the five repeats. Training time increased substantially with the number
+of items for all four models.
 
-% TODO: Explain the interaction-scale multiplier and the
-% five-item and ten-item experimental settings.
+\begin{table}[htbp]
+    \centering
+    \caption{Computational resources for the full and low-rank CDM.
+    Time is measured over 1,000 Adam updates. Each setting has five
+    repeats. Peak RSS is the mean sampled peak process memory.}
+    \label{tab:resource-scaling-summary}
+    \begingroup
+    \singlespacing
+    \small
+    \resizebox{\textwidth}{!}{%
+        \input{tables/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/resource_scaling_summary.tex}%
+    }
+    \endgroup
+\end{table}
 
-\input{tables/experiments/context_dependent_model/cdm_btl/02_context_strength_summary.tex}
+At $n=5000$, the full model required $413.346\pm2.486$ seconds.
+The rank-one, rank-two, and rank-three models required
+$307.714\pm4.728$, $322.378\pm4.124$, and $319.222\pm7.053$ seconds,
+respectively. Here, the values after $\pm$ are standard deviations across
+the five repeats. The low-rank models were approximately 22--26\%
+faster at this item count. This reduction is much smaller than the
+reduction in the number of trainable entries.
+
+The average time per update was calculated by dividing the training-loop
+time by 1,000. It follows the same scaling pattern as total training
+time because every model uses the same update budget. Its error bars
+describe variation across repeats, rather than variation between
+individual updates within a fit.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\textwidth]{images/experiments/context_dependent_model/cdm_btl/03_context_strength_comparison.pdf}
-    \caption{Effect of CDM interaction strength on the predictive performance and test misspecification gap of the fitted BTL/Luce model. Points represent means over ten independent runs, and error bars represent one standard deviation.}
-    \label{fig:cdm-btl-context-strength}
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/03_training_time.pdf}
+        \caption{Total training-loop time.}
+    \end{subfigure}
+    \par\medskip
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/04_time_per_update.pdf}
+        \caption{Average time per update.}
+    \end{subfigure}
+    \caption{Computational cost as the number of items increases. Points show means across five repeats, and error bars show one standard deviation. Each fit uses 1,000 Adam updates.}
+    \label{fig:resource-training-time}
 \end{figure}
 
+\subsection{Empirical Growth of Training Time}
 
-\subsection{Key Observations}
-\label{subsec:cdm-to-btl-observations-summary}
+To describe the observed runtime growth, we fitted a power law to the
+mean training times:
+\begin{equation}
+    t(n)\approx a n^{\alpha},
+    \qquad
+    \log t(n)\approx\log a+\alpha\log n.
+    \label{eq:resource-runtime-power-law}
+\end{equation}
+The intercept and exponent were estimated by ordinary least squares in
+log-log coordinates. Only the four item counts with $n\geq1000$ were
+used, and each included setting had all five repeats completed.
 
-\begin{itemize}
-    \item % TODO: BTL/Luce performance relative to the uniform baseline.
-    \item % TODO: Persistence of the gap with increasing observations.
-    \item % TODO: Effect of increasing context-interaction strength.
-    \item % TODO: Comparison between five and ten items.
-\end{itemize}
+\begin{table}[htbp]
+    \centering
+    \caption{Empirical power-law fits to mean training time for
+    $n\in\{1000,2000,3000,5000\}$. The doubling multiplier is
+    $2^{\alpha}$. Fit statistics are reported at the precision saved
+    by the notebook.}
+    \label{tab:resource-runtime-power-law}
+    \begingroup
+    \singlespacing
+    \small
+    \resizebox{\textwidth}{!}{%
+        \input{tables/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/runtime_power_law_fits.tex}%
+    }
+    \endgroup
+\end{table}
+
+The estimated exponents were $2.069$ for the full model and $2.010$,
+$2.021$, and $2.030$ for ranks one, two, and three, respectively.
+Thus, the measured training time grew approximately quadratically over
+the fitted range for all four models. Under these fitted relationships,
+doubling the number of items multiplies the training time by approximately
+$4.197$, $4.029$, $4.059$, and $4.083$, respectively.
+
+These exponents describe the observed implementation and item range.
+They do not prove an asymptotic complexity bound. In particular, the
+linear growth of the number of low-rank trainable entries does not imply
+linear training time for the dense implementation used here.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/07_empirical_runtime_exponents.pdf}
+    \caption{Empirical power-law fits to training time for $n\geq1000$.
+    Points and error bars show the mean and standard deviation across
+    five repeats. Dashed lines describe the fitted range and are not
+    proofs of asymptotic complexity.}
+    \label{fig:resource-runtime-exponents}
+\end{figure}
+
+\subsection{Process Memory}
+
+Process memory was measured using resident set size (RSS), sampled at
+intervals of $0.005$ seconds. The baseline was recorded after data
+generation and before model construction. Sampling continued through
+model fitting and the final loss and gradient evaluation. The sampled
+peak therefore includes the Python/PyTorch process, observations, model
+parameters, and allocations made during fitting. It is not a measurement
+of parameter storage alone.
+
+At $n=5000$, the mean sampled peak RSS was $1249.312$ MiB for the full
+model. The corresponding values were $1023.025$, $1013.959$, and
+$1018.731$ MiB for ranks one, two, and three, respectively. Low-rank
+parameterization reduced the measured peak at this item count, but the
+reduction was much smaller than the parameter-storage reduction.
+At the smaller item counts, process overhead and variation between runs
+also affect the ordering of the measured peaks.
+
+The notebook additionally records the increase above the baseline:
+\begin{equation}
+    \Delta\mathrm{RSS}
+    =\mathrm{RSS}_{\mathrm{sampled\ peak}}
+     -\mathrm{RSS}_{\mathrm{baseline}}.
+    \label{eq:resource-rss-increase}
+\end{equation}
+Both memory measurements are approximate. Periodic sampling can miss
+short-lived peaks, and memory retained or reused by the allocator can
+affect the increase above the baseline.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/05_peak_process_memory.pdf}
+        \caption{Sampled peak RSS.}
+    \end{subfigure}
+    \par\medskip
+    \begin{subfigure}{0.80\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/context_dependent_model/05_full_vs_low_rank_resource_scaling/20261021T202900_245293Z/06_memory_increase.pdf}
+        \caption{Sampled peak RSS minus the pre-model baseline.}
+    \end{subfigure}
+    \caption{Sampled process memory during fitting. Points show means across five repeats, and error bars show one standard deviation. RSS includes process overhead, and periodic sampling can miss brief peaks.}
+    \label{fig:resource-process-memory}
+\end{figure}
+
+\subsection{Summary of scaling experiments.}
+
+So, these experiments show that low-rank parameterization is substantially
+reducing the number of trainable parameters. However, parameter count,
+training time, and total process memory do not decrease by the same
+factor. In these present implementations, the low-rank models still
+show approximately quadratic runtime growth over the measured range.
+The results therefore separate the storage benefit of the parameterization
+from the computational behaviour of the implementation. 
 
 
-\subsection{Summary}
-\label{subsec:cdm-to-btl-summary}
-
-% TODO: Summarise the evidence of BTL/Luce model
-% misspecification on CDM-generated choice data.
-
-
-% Discussion, limitations, CDM-to-BTL experiments, and motivation
-% for the low-rank CDM will be added later.
 \appendix
-\chapter{Additional Derivations}
-\chapter{Reproducibility Details}
+%\chapter{Additional Derivations}
+%\chapter{Reproducibility Details}
 \backmatter
 \bibliographystyle{plainnat}
 \bibliography{references}

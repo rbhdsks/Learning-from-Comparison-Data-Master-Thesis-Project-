@@ -1,0 +1,1179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,setspace}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[table,svgnames]{xcolor}
+\usepackage{tikz,multirow,makecell,rotating}
+\usepackage{graphicx,booktabs,array,tabularx}
+\usepackage{caption,subcaption,float,placeins}
+\usepackage{enumitem,needspace,titlesec,etoolbox}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\setstretch{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt minus 2pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\paragraph}{0pt}{8pt plus 1pt minus 1pt}{0.7em}
+\preto\section{\Needspace{5\baselineskip}}
+\preto\subsection{\Needspace{4\baselineskip}}
+\preto\subsubsection{\Needspace{5\baselineskip}}
+\preto\paragraph{\Needspace{3\baselineskip}}
+\appto\normalsize{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}%
+}
+\AtBeginDocument{\normalsize}
+\allowdisplaybreaks[1]
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{\mathcal{X}}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{remark}[definition]{Remark}
+\hypersetup{pdftitle={Learning from Comparison Data},pdfauthor={Nitesh Kumar Shah}}
+
+\usepackage{tikz}
+\definecolor{motGreen}{HTML}{176B4D}
+\definecolor{motBlue}{HTML}{356A91}
+\definecolor{motOrange}{HTML}{B76B35}
+\newcommand{\motivationcar}[1]{%
+    \begin{tikzpicture}[x=0.65cm,y=0.65cm,
+        baseline=(current bounding box.center)]
+        \path[draw=#1!80!black,fill=#1!75,line width=0.6pt,
+            rounded corners=2pt]
+        (0,0.25)--(0.20,0.65)--(0.78,0.78)--(1.20,1.25)
+        --(2.35,1.25)--(2.90,0.78)--(3.45,0.63)--(3.65,0.25)--cycle;
+        \path[fill=white!90!#1,draw=#1!80!black]
+        (1.00,0.79)--(1.32,1.10)--(1.73,1.10)--(1.73,0.79)--cycle;
+        \path[fill=white!90!#1,draw=#1!80!black]
+        (1.86,0.79)--(1.86,1.10)--(2.25,1.10)--(2.62,0.79)--cycle;
+        \fill[black!80] (0.80,0.25) circle (0.27);
+        \fill[black!80] (2.88,0.25) circle (0.27);
+        \fill[white!75!black] (0.80,0.25) circle (0.12);
+        \fill[white!75!black] (2.88,0.25) circle (0.12);
+        \fill[yellow!55] (3.37,0.44) rectangle (3.56,0.57);
+    \end{tikzpicture}%
+}
+
+% Draw buses and cameras as scalable vector illustrations.
+\newcommand{\motivationbus}[1]{%
+\begin{tikzpicture}[x=0.5cm,y=0.5cm,baseline=(current bounding box.center)]
+\draw[rounded corners=2pt,fill=#1!75,draw=#1!80!black]
+(0,0.2) rectangle (3.6,1.7);
+\foreach \x in {0.25,1.0,1.75,2.5}
+  \fill[white!85!#1] (\x,0.95) rectangle +(0.6,0.5);
+\draw[white,line width=1pt] (0.2,0.7)--(3.4,0.7);
+\foreach \x in {0.7,2.9}{
+\fill[black!85] (\x,0.2) circle (0.3);
+\fill[white!70!black] (\x,0.2) circle (0.13);}
+\end{tikzpicture}}
+\newcommand{\motivationcamera}[1]{%
+\begin{tikzpicture}[x=0.6cm,y=0.6cm,baseline=(current bounding box.center)]
+\draw[fill=#1!70,draw=#1!80!black,rounded corners=2pt]
+(0,0) rectangle (3.4,1.8);
+\draw[fill=#1!70,draw=#1!80!black] (0.65,1.8)--(0.9,2.15)--(1.8,2.15)--(2.05,1.8);
+\fill[black!80] (1.85,0.9) circle (0.72);
+\fill[white!70!#1] (1.85,0.9) circle (0.52);
+\fill[#1!50!black] (1.85,0.9) circle (0.37);
+\fill[white!80] (1.7,1.08) circle (0.12);
+\fill[white!80] (0.25,1.3) rectangle (0.65,1.55);
+\end{tikzpicture}}
+
+
+% GitHub source links refer to the notebook revision used for this draft.
+\newcommand{\notebooksource}[2]{%
+    \par\noindent{\small\textit{Source notebook: }\href{#1}{\nolinkurl{#2}}}\par\smallskip
+}
+
+% Navigation page; spacing changes are local to this page.
+\makeatletter
+\newcommand{\phasecontentspage}{%
+  \begingroup
+  \setstretch{1.16}
+  \setlength{\parskip}{0pt}
+  \noindent
+  \begin{minipage}[t]{0.54\textwidth}
+    \vspace{0pt}
+    \pdfbookmark[0]{Contents}{phase1contents}
+    {\fontsize{16}{20}\selectfont\bfseries Contents\par}
+    \vspace{1.25em}
+    \fontsize{10.3}{13}\selectfont
+    \setcounter{tocdepth}{3}
+    \let\phaseoldsection\l@section
+    \renewcommand{\l@section}[2]{%
+      \vspace{4pt}\phaseoldsection{##1}{##2}}
+    \renewcommand{\l@subsection}[2]{%
+      \vspace{3pt}\@dottedtocline{2}{0.7em}{2.1em}{##1}{##2}}
+    \renewcommand{\l@subsubsection}[2]{%
+      \vspace{2.5pt}\@dottedtocline{3}{1.1em}{3em}{##1}{##2}}
+    \@starttoc{toc}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.42\textwidth}
+    \vspace{0pt}
+    \pdfbookmark[0]{List of Figures}{phase1figures}
+    {\fontsize{16}{20}\selectfont\bfseries List of Figures\par}
+    \vspace{1.25em}
+    \fontsize{10.3}{13}\selectfont
+    \renewcommand{\l@figure}[2]{%
+      \vspace{5pt}\@dottedtocline{1}{0em}{1.6em}{##1}{##2}}
+    \@starttoc{lof}
+    \par\vspace{2.1em}
+    \pdfbookmark[0]{List of Tables}{phase1tables}
+    {\fontsize{16}{20}\selectfont\bfseries List of Tables\par}
+    \vspace{1.25em}
+    \renewcommand{\l@table}[2]{%
+      \vspace{5pt}\@dottedtocline{1}{0em}{1.6em}{##1}{##2}}
+    \@starttoc{lot}
+  \end{minipage}
+  \endgroup
+}
+\makeatother
+
+\begin{document}
+
+% Cover: identification details follow Notes.tex.
+\begin{titlepage}
+    \centering
+    \begingroup
+    \setstretch{1.05}
+    \setlength{\parskip}{0pt}
+    \vspace*{0.25cm}
+    \includegraphics[width=3.0cm]{images/iitm-logo.png}\par
+    \vspace{0.65cm}
+    {\fontsize{12}{16}\selectfont\bfseries
+     INDIAN INSTITUTE OF TECHNOLOGY MADRAS\par}
+
+    \vfill
+    {\fontsize{23}{29}\selectfont\bfseries
+     Learning from\\[0.08cm]Comparison Data\par}
+    \vspace{0.45cm}
+    {\fontsize{12}{16}\selectfont M.Tech Project: Phase I Report\par}
+
+    \vfill
+    {\fontsize{10.5}{14}\selectfont Submitted by\par}
+    \vspace{0.18cm}
+    {\fontsize{15}{19}\selectfont\bfseries Nitesh Kumar Shah\par}
+    \vspace{0.13cm}
+    {\fontsize{11}{15}\selectfont ID25M806\par}
+
+    \vspace{0.85cm}
+    {\fontsize{10.5}{14}\selectfont Under the Supervision of\par}
+    \vspace{0.18cm}
+    {\fontsize{12.5}{17}\selectfont\bfseries
+     Prof. Suryanarayana Sankagiri\par}
+
+    \vfill
+    {\fontsize{10.5}{15}\selectfont
+     Department of Data Science and Artificial Intelligence\\[0.08cm]
+     Indian Institute of Technology Madras\\[0.08cm]
+     Chennai -- 600036\par}
+    \vspace{0.55cm}
+    {\fontsize{11}{15}\selectfont November 2026\par}
+    \vspace*{0.35cm}
+    \endgroup
+\end{titlepage}
+\setcounter{page}{2}
+
+\section*{Abstract}
+Classical choice models such as Bradley terry Luce(BTL) model assumes that the relative preference between two alternatives remains unchanged when other alternatives are added or removed. This property is called Independence of Irrelevant Alternatives (IIA). However, the available alternatives can influence a person's choice, which leads to the violations of IIA. Motivated by Discovering Context Effects from Raw Choice Data by Seshadri et al., this project studies how such context effects can be represented and learned from observed choice data.
+
+This project begins with the Bradley–Terry model to understand parameter recovery and estimation from pairwise comparison data by generating synthetic data, we studied parameter recovery, the effects of comparison data, the existence of a finite maximum likelihood estimates, and the behaviour of different optimization methods. We then studied and implemented the Context-Dependent Model (CDM), which allows an item's utility to depend on the other items in the choice set.
+
+The experiments conducted so far helped us to examine how the CDM recovery changes with the number of observations and items. We also fit Bradley–Terry and CDM to data generated by each other and compare their predictive performance on unseen choices. Finally, we investigated the low-rank CDM as a way to reduce the number of model parameters and study its computational behaviour. The results illustrates that the context-dependent model improves prediction in the synthetically generated choice data. 
+\par
+The code and experiment notebooks are available at:
+\par\nobreak
+{\small\urlstyle{same}%
+\hypersetup{colorlinks=true,urlcolor=motBlue}%
+\textcolor{motBlue}{\url{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-}}\par}
+
+\smallskip
+\textbf{Keywords:} Preference learning; Bradley--Terry model; context-dependent choice; independence of irrelevant alternatives; maximum likelihood estimation; low-rank models.
+
+\clearpage
+\phasecontentspage
+\clearpage
+\section{Introduction}
+\subsection{Motivation}
+\label{sec:motivation}
+ Let us try to imagine that someone has to get from IIT Madras to
+the airport, and they have $4$ real choices like Car, Bike, taxi, bus..
+And so, based on the cost, comfort, speed they have some natural
+preference ranking among this $4$, let's say they choose or pick
+\begin{equation*}
+    \text{Car} > \text{Taxi} > \text{Bike} > \text{Bus}
+\end{equation*}
+
+Now, suppose we add a $5^{\text{th}}$, a clear irrelevant option to the
+list which would almost take $3$ hours and nobody would seriously
+choose this. Common sense tells us that adding `walking' doesn't
+really change the feel about the car v/s the taxi v/s the bike, as it
+is the irrelevant alternative, and their \textbf{relative preference} between all these $4$ alternative would not change at all.
+
+So this idea is called independence of irrelevant alternatives and the
+core behind the classical model of choice.
+
+\begin{figure}[H]
+    \centering
+    \input{images/phase1_airport_choices.tex}
+    \caption[IIT Madras--airport choices]{The commute choices from IIT Madras to the airport. Under the IIA assumption, adding walking leaves the relative odds between the original alternatives unchanged. (Here, the three-hour walking time is part of the illustrative example.)}
+    \label{fig:phase1-airport-choices}
+\end{figure}
+
+But the core idea is that maybe human brains may not be registering
+the preference in the same way of that of multinomial logits. As
+there is a strong experimental evidence proves that it would shift the attractiveness of things in the way that how attractive the existing options really looks $\rightarrow$ this is actually called violations of independence of irrelevant alternatives.\cite{seshadri2019}
+\clearpage
+
+
+\section{Background and Choice Models}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\subsection{Choice Data and Choice Sets}
+Let \(\X\) denote the universal set of alternatives. A choice set is a
+subset of \(\X\) containing the alternatives available to a decision-maker
+at a particular time.
+As a separate example, consider travel from IIT Madras to the
+airport. The universal set of transport alternatives is
+\(\X= \{ \text{Car}, \text{Taxi}, \text{Bike}, \text{Bus}, \text{Walking} \}.\)
+The walking alternative remains a option of the universal set even when it
+does not appear in a particular choice set. All the smaller choice sets are
+constructed from the same fixed universal set.
+Let \(A,B\subseteq\X\) be two choice sets. Let \(x\) and \(y\) be
+alternatives belonging to the intersection \(A\cap B\).
+\subsection{Independence of Irrelevant Alternatives}
+For a universal set \(\X\) and choice sets \(A,B\subseteq\X\), the
+Independence of Irrelevant Alternatives property for two alternatives
+\(x\) and \(y\) can be written as
+\begin{equation}
+    \frac{P(x\mid A)}{P(y\mid A)}
+    =
+    \frac{P(x\mid B)}{P(y\mid B)},
+    \qquad
+    x,y\in A\cap B.
+    \label{eq:iia}
+\end{equation}
+The equation states that if \(x\) and \(y\) are present in both choice sets,
+then their relative odds should not change merely because other alternatives
+have been added or removed.
+
+\subsection{Multinomial Logit Model}
+The classical multinomial logit model assigns a score \(v(x)\) to every
+alternative \(x\). The probability of selecting \(x\) from choice set \(C\)
+is
+\begin{equation}
+    P(x\mid C)
+    =
+    \frac{\exp(v(x))}
+    {\displaystyle\sum_{y\in C}\exp(v(y))}.
+    \label{eq:mnl}
+\end{equation}
+When the choice set contains two alternatives, this gives the Bradley--Terry model.
+
+
+\subsection[Bradley--Terry model and estimation]{Bradley--Terry Model and Maximum Likelihood}
+\subsubsection[Pairwise comparison setting]{Pairwise Comparison Setting}
+To understand the underlying mechanics of a model for choice data, we
+consider observed pairwise comparisons and assume a probabilistic model.
+The Bradley--Terry model, which is originally developed for analysing
+paired comparisons, provides a probabilistic framework for
+estimating the relative strengths of competing items
+\citep{bradleyterry1952}.
+
+The goal is to estimate unknown parameters that provide a compressed
+representation of the observed comparison data.
+For items \(i\) and \(j\), with parameters \(\theta_i\) and \(\theta_j\), the
+Bradley--Terry model defines
+\begin{equation}
+    P(i\succ j)
+    =
+    \frac{\exp(\theta_i)}
+    {\exp(\theta_i)+\exp(\theta_j)}.
+    \label{eq:bradley-terry}
+\end{equation}
+Dividing the numerator and denominator by \(\exp(\theta_i)\) gives
+\(P(i\succ j) = \frac{1} {1+\exp\left(-(\theta_i-\theta_j)\right)}.\)
+Therefore, the probability depends only on the parameter difference
+\(\theta_i-\theta_j\).
+
+\subsubsection[Identifiability and centring]{Parameter Identifiability and Centring}
+
+The Bradley--Terry probability depends only on the difference between
+two parameters as shown in \cref{eq:bradley-terry}. Consequently, adding the same constant \(c\) to every
+parameter does not change any pairwise comparison probability.
+
+
+Therefore, the parameter vectors
+\[
+(\theta_1,\ldots,\theta_n)
+\qquad\text{and}\qquad
+(\theta_1+c,\ldots,\theta_n+c)
+\]
+represent the same Bradley--Terry model. The individual parameter
+values are consequently not identifiable without an additional
+constraint.
+
+We remove this additive ambiguity using the zero-sum constraint
+\begin{equation}
+    \sum_{i=1}^{n}\theta_i=0.
+    \label{eq:btl-zero-sum}
+\end{equation}
+
+For any parameter vector \(\boldsymbol{\theta}\), a centred version can
+be obtained by subtracting its mean:
+\begin{equation}
+    \theta_i^{\mathrm{centred}}
+    =
+    \theta_i
+    -
+    \frac{1}{n}
+    \sum_{j=1}^{n}\theta_j.
+    \label{eq:btl-centring}
+\end{equation}
+
+This transformation preserves every parameter difference and therefore
+does not change the pairwise comparison probabilities. In the numerical
+experiments, both the true and estimated parameter vectors are centred
+before their recovery error is calculated.
+
+
+\paragraph{Shift Invariance and the Zero-Sum Constraint}
+The same additive ambiguity occurs in MNL: adding a common constant to all scores leaves the choice probabilities unchanged. Centring removes this ambiguity by selecting scores whose sum is zero.
+
+Consider two alternatives, car and taxi, with scores \(v(C)=2.5\) and \(v(T)=-0.9\). Their mean is \(0.8\). Subtracting this mean gives
+$v(C)=2.5-0.8=1.7$ and $v(T)=-0.9-0.8=-1.7$.
+The centred scores sum to zero, while their difference remains $3.4$. The probability of choosing car is approximately $0.968$ before and after centring.
+Thus, adding the same constant to every score does not change the choice probabilities. The zero-sum constraint selects one representative from all score vectors that produce the same probabilities.
+
+\subsubsection[Maximum likelihood estimation]{Maximum Likelihood Estimation}
+The model parameters can be estimated from observed pairwise
+outcomes using maximum likelihood. Likelihood-based estimation
+and computational algorithms for extensions of the
+Bradley--Terry model have been studied in the literature
+\citep{hunter2004}.
+
+Suppose that the observed dataset contains \(m\) pairwise comparisons:
+\(\mathcal{D} = \{(w_t,l_t)\}_{t=1}^{m},\)
+where \(w_t\) and \(l_t\) denote the winner and loser of comparison
+\(t\), respectively.
+
+Conditional on the compared pairs, the observed comparison outcomes are modelled as independent. For comparison $t$, let $p_t=P(w_t\succ l_t)$, using the Bradley--Terry probability in \cref{eq:bradley-terry}.
+
+The likelihood of the complete dataset is therefore
+\begin{equation}
+    L(\boldsymbol{\theta};\mathcal{D})
+    =
+    \prod_{t=1}^{m}
+    \frac{\exp(\theta_{w_t})}
+    {\exp(\theta_{w_t})+\exp(\theta_{l_t})}.
+    \label{eq:btl-likelihood}
+\end{equation}
+
+Taking the logarithm gives the log-likelihood $\ell(\boldsymbol{\theta};\mathcal{D})=\log L(\boldsymbol{\theta};\mathcal{D})$. Maximizing the log-likelihood is equivalent to minimizing its negative. In the implementation, we use the average negative log-likelihood
+\begin{equation}
+    \mathcal{L}(\boldsymbol{\theta})
+    =-\frac{1}{m}\ell(\boldsymbol{\theta};\mathcal{D})
+    =\frac{1}{m}\sum_{t=1}^{m}
+    \log\left(1+\exp(\theta_{l_t}-\theta_{w_t})\right).
+    \label{eq:btl-average-nll}
+\end{equation}
+
+Using the average rather than the total negative log-likelihood makes
+the reported loss values comparable across datasets containing
+different numbers of comparisons.
+
+The maximum likelihood estimate is written as
+\begin{equation}
+    \widehat{\boldsymbol{\theta}}
+    =
+    \arg\min_{\boldsymbol{\theta}}
+    \mathcal{L}(\boldsymbol{\theta}),
+    \qquad
+    \text{subject to}
+    \qquad
+    \sum_{i=1}^{n}\theta_i=0.
+    \label{eq:btl-mle}
+\end{equation}
+
+
+\subsubsection[Gradient-based estimation]{Gradient-Based Estimation}
+
+The average negative log-likelihood in
+\cref{eq:btl-average-nll} is minimized using gradient descent. For one observed winner--loser pair $(w_t,l_t)$, the loss contribution is $\mathcal{L}_t=\log(1+\exp(\theta_{l_t}-\theta_{w_t}))$, with $p_t=P(w_t\succ l_t)$.
+
+The derivative with respect to the winner parameter is $\partial\mathcal{L}_t/\partial\theta_{w_t}=p_t-1$, while the derivative with respect to the loser parameter is $\partial\mathcal{L}_t/\partial\theta_{l_t}=1-p_t$.
+
+Therefore, when the observed winner is assigned a small winning
+probability, the magnitude of the update is larger. When the model
+already assigns the observed winner a probability close to one, the
+magnitude of the update is smaller.
+
+The gradient of the average negative log-likelihood with respect to an
+arbitrary parameter \(\theta_k\) is
+\begin{equation}
+    \frac{\partial\mathcal{L}}
+    {\partial\theta_k}
+    =
+    \frac{1}{m}
+    \sum_{t=1}^{m}
+    \left[
+        (p_t-1)\mathbb{I}\{k=w_t\}
+        +
+        (1-p_t)\mathbb{I}\{k=l_t\}
+    \right],
+    \label{eq:btl-full-gradient}
+\end{equation}
+where \(\mathbb{I}\{\cdot\}\) is the indicator function.
+
+At gradient-descent iteration \(s\), the complete parameter vector is
+updated according to
+\begin{equation}
+    \boldsymbol{\theta}^{(s+1)}
+    =
+    \boldsymbol{\theta}^{(s)}
+    -
+    \eta
+    \nabla
+    \mathcal{L}
+    \left(
+        \boldsymbol{\theta}^{(s)}
+    \right),
+    \label{eq:btl-gradient-descent-update}
+\end{equation}
+where \(\eta>0\) is the learning rate.
+
+After an update, the parameter vector is centred by subtracting its mean, as in \cref{eq:btl-centring}.
+
+This centring step enforces the zero-sum constraint while preserving all
+pairwise parameter differences. The numerical experiments use this
+gradient-based procedure to estimate the Bradley--Terry parameters from
+the simulated winner--loser observations.
+
+\subsubsection[MLE existence and uniqueness]{Existence and Uniqueness of the MLE}
+\paragraph{Ford's Condition}
+
+For the Bradley--Terry model, the existence of a finite maximum
+likelihood estimate depends on the observed comparison outcomes.
+These outcomes can be represented using a directed win graph, in which
+each vertex represents an item and an edge \(i\to j\) indicates that
+item \(i\) has defeated item \(j\).
+
+Ford's condition holds when this directed win graph is strongly
+connected. Equivalently, for every nonempty proper subset of items,
+there must be at least one observed win from an item inside the subset
+against an item outside it, and vice versa.
+
+When Ford's condition holds, the Bradley--Terry maximum likelihood
+estimate is finite. After imposing the centring constraint
+$\sum_{i=1}^{n}\theta_i=0$,
+the estimate is unique.
+
+
+\subsection[Context-dependent models]{From Multinomial Logit to Context-Dependent Choice Models}
+\subsubsection[Universal logit]{Universal Logit Representation}
+The universal logit model provides a framework for modelling
+choice probabilities \citep{mcfadden1975}.
+In a universal logit model, the utility of an alternative can depend on the
+choice set in which it appears. Instead of assigning only one fixed utility to
+an alternative, the model allows it to have different utilities in different
+contexts.
+The probability of selecting $x$ from $C$ is
+\begin{equation}
+    P(x\mid C)
+    =
+    \frac{\exp(u(x\mid C))}
+    {\displaystyle\sum_{y\in C}\exp(u(y\mid C))}.
+    \label{eq:context-logit}
+\end{equation}
+An identification constraint can be imposed separately for each choice set:
+\(\sum_{y\in C}u(y\mid C)=0, \qquad \text{for every } C\subseteq\X.\)
+\subsubsection[Utility decomposition]{Decomposition of Context-Dependent Utility}
+\paragraph{Statement of Lemma 1}
+\begin{lemma}[Decomposition of context-dependent utility]Related approaches also model the influence of competing
+alternatives on choice probabilities, including the
+market-share framework proposed by Batsell and Polking
+\citep{batsell1985}.
+For a universal logit model, the context-dependent utility $u(x\mid C)$ can
+be written as a sum of terms indexed by subsets $B$ of
+$C\setminus\{x\}$ \citep{seshadri2019}:
+\begin{equation}
+    u(x\mid C)
+    =
+    \sum_{B\subseteq C\setminus\{x\}}v(x\mid B).
+    \label{eq:utility-decomposition}
+\end{equation}
+The parameters satisfy
+\begin{equation}
+    \sum_{x\notin B}v(x\mid B)=0
+    \qquad
+    \text{for every } B\subseteq\X.
+    \label{eq:decomposition-constraint}
+\end{equation}
+\end{lemma}
+\paragraph{Interpretation of the Different Orders}
+The term $v(x)$ represents the intrinsic preference associated with
+alternative $x$. It does not depend on the other alternatives present in the
+choice set.
+The term $v(x\mid\{z\})$ represents the contextual contribution of
+alternative $z$ to the utility of alternative $x$. Similarly, a term such as
+$v(x\mid\{y,z\})$ represents a higher-order interaction involving the joint
+presence of alternatives $y$ and $z$.
+\paragraph{Worked Example}
+Consider the choice set $A=\{C,T,Bi\}$. For alternative $C$, the utility expansion is
+\[
+    u(C\mid A)=v(C)+v(C\mid\{T\})+v(C\mid\{Bi\})+v(C\mid\{T,Bi\}).
+\]
+The expansions for $T$ and $Bi$ follow in the same way. The constraints in \cref{eq:decomposition-constraint} force the terms involving both other alternatives to zero. The remaining terms consist of the intrinsic utility and the separate contribution of each other alternative. There are nine remaining parameters and four independent constraints, giving $9-4=5$ free parameters.
+
+\subsubsection[Model hierarchy]{Hierarchy of Choice Models}
+The decomposition gives a hierarchy of choice models. A lower-order model
+retains simpler contextual interactions, while a higher-order model allows the
+utility of an alternative to depend on larger subsets of the choice set.
+Increasing the order makes the model more flexible, but also increases the
+number of parameters that must be estimated.
+\paragraph{The Model Classes $\mathcal{M}_p$}
+Let $\mathcal{M}_p$ denote the model obtained by retaining utility terms up to
+order $p$ and setting all higher-order terms equal to zero. This produces the
+nested hierarchy
+\(\mathcal{M}_1 \subseteq \mathcal{M}_2 \subseteq \cdots \subseteq \mathcal{M}_{n-1}.\)
+The first-order model retains only $v(x)$. The second-order model additionally
+retains terms of the form $v(x\mid\{z\})$. Higher-order models include terms
+involving larger subsets of alternatives.
+\paragraph{Number of Free Parameters}
+
+In general, the number of free parameters in the order-$p$ model is
+\begin{equation}
+    d_p=\sum_{q=1}^{p}\binom{n}{q-1}(n-q),
+    \qquad p=1,\ldots,n-1.
+    \label{eq:general-order-parameter-count}
+\end{equation}
+For each context subset of size $q-1$, there are $n-q+1$ possible
+target alternatives. Their parameters satisfy one zero-sum constraint,
+leaving $n-q$ free parameters. There are $\binom{n}{q-1}$ such subsets
+\citep{seshadri2019}.
+
+For the first-order model (MNL), this gives $d_1=n-1$. For the full universal logit model, it gives $d_{n-1}=(n-2)2^{n-1}+1$.
+For fixed $p$, the parameter count grows as $O(n^p)$: the first-order
+model has $O(n)$ parameters, the second-order model has $O(n^2)$,
+and higher orders require increasingly many parameters.
+
+
+For the second-order model, there are $n$ intrinsic parameters $v(x)$ and $n(n-1)$ contextual parameters $v(x\mid\{z\})$, giving $n^2$ parameters before applying the constraints. There is one zero-sum constraint on the intrinsic parameters and one for each context alternative, giving $n+1$ constraints. The number of free parameters is therefore
+\begin{equation}
+    d_2=n^2-n-1.
+    \label{eq:second-order-parameter-count}
+\end{equation}
+
+\subsubsection[Full context-dependent model]{Context-Dependent Random Utility Model}
+The first-order model does not allow the utility of an alternative to change
+when other alternatives are added to or removed from the choice set. To
+represent such context effects without retaining every higher-order
+interaction, we consider the second-order model $\mathcal{M}_2$.
+\paragraph{Second-Order Truncation}
+The second-order model sets all terms involving two or more contextual alternatives equal to zero. Hence,
+\begin{equation}
+    u(x\mid C)=v(x)+\sum_{z\in C\setminus\{x\}}v(x\mid\{z\}).
+    \label{eq:second-order-truncation}
+\end{equation}
+The choice probability is obtained by substituting this utility into \cref{eq:context-logit}.
+Here, $v(x)$ represents the intrinsic preference associated with $x$, while
+$v(x\mid\{z\})$ represents the contribution of context alternative $z$ to
+the utility of $x$.
+
+\paragraph{Reparameterisation of the Model}
+For $x\neq z$, define the pairwise parameter $u_{xz}=v(x\mid\{z\})-v(z)$. Substituting $v(x\mid\{z\})=u_{xz}+v(z)$ into the second-order utility gives a term $\sum_{z\in C}v(z)$ that is common to every alternative in the choice set. A common additive term does not change the softmax probabilities, so it can be omitted. The reparameterised utility becomes
+\begin{equation}
+    u(x\mid C)=\sum_{z\in C\setminus\{x\}}u_{xz}.
+    \label{eq:cdm-utility}
+\end{equation}
+Thus, the Context-Dependent Model (CDM) is expressed as
+\begin{equation}
+    P(x\mid C;U)=
+    \frac{\exp\left(\sum_{z\in C\setminus\{x\}}u_{xz}\right)}
+    {\displaystyle\sum_{y\in C}\exp\left(\sum_{z\in C\setminus\{y\}}u_{yz}\right)}.
+    \label{eq:cdm-probability}
+\end{equation}
+
+\paragraph{Number of Parameters}
+The reparameterised parameters can be arranged in a matrix $U\in\R^{n\times n}$. Its diagonal entries are set to zero, $u_{xx}=0$, because an alternative is not treated as its own context. There are $n(n-1)$ off-diagonal parameters, with the identification constraint
+\begin{equation}
+    \sum_{x\in\X}\sum_{z\in\X\setminus\{x\}}u_{xz}=0.
+    \label{eq:cdm-identification-constraint}
+\end{equation}
+This leaves $n(n-1)-1=n^2-n-1$ free parameters, agreeing with \cref{eq:second-order-parameter-count}. For three alternatives, the six off-diagonal parameters satisfy one zero-sum constraint, leaving five free parameters, as in the earlier worked example.
+
+\subsubsection[Low-rank model]{Low-Rank Context-Dependent Model}
+\label{sec:low-rank-cdm}
+
+In the full context-dependent model, the parameter $u_{xz}$
+represents the effect of context alternative $z$ on target
+alternative $x$. There are $n(n-1)$ off-diagonal interaction
+parameters for $n$ alternatives. The low-rank model instead
+constructs these interactions from smaller target and context
+vectors.
+
+Each alternative $x$ has a target vector $t_x$ and a context
+vector $c_x$, each with $r$ components. For two distinct
+alternatives, their interaction is
+\begin{equation}
+    u_{xz}=t_x^\top c_z,
+    \qquad x\neq z.
+    \label{eq:low-rank-interaction}
+\end{equation}
+
+The value $r$ is selected before fitting the model. The
+target and context vectors are parameters learned from choice
+data; they are not observed features supplied in the dataset.
+
+If the target vectors form the rows of $T$ and the context
+vectors form the rows of $C$, their matrix product is
+\begin{equation}
+    M=TC^\top,
+    \qquad T,C\in\R^{n\times r}.
+    \label{eq:low-rank-product}
+\end{equation}
+
+Rows of $M$ correspond to targets and columns correspond to
+contexts. Its off-diagonal entries are the CDM interactions.
+An alternative is not its own context, so diagonal entries
+are ignored in computing choice probabilities.
+
+The factor product $M$ has rank at most $r$. Setting its
+diagonal to zero may change the matrix rank; therefore, the
+rank restriction refers to the factor product $TC^\top$.
+
+\FloatBarrier
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\section{Experiments and Results}
+\subsection[BTL experiments]{Bradley--Terry Experiments}
+\subsubsection[Gradient-descent recovery]{Parameter Recovery Using Gradient Descent}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Bradley_Terry_Model/From\%20Scratch/01_BradleyTerry_recovery.ipynb}{01_BradleyTerry_recovery.ipynb}
+
+\paragraph{Baseline Parameter Recovery}
+
+The first experiment checks whether the parameters used to generate
+simulated Bradley--Terry comparisons can be recovered from the observed
+data.
+
+We consider \(n=10\) items. The true parameter vector is constructed
+using equally spaced values between \(-1.5\) and \(1.5\). The vector is
+centred so that
+\begin{equation}
+    \sum_{i=1}^{n}\theta_i=0.
+\end{equation}
+
+A total of \(m=1000\) pairwise comparisons are generated. Each pair is
+sampled uniformly, and the winner is sampled according to the
+Bradley--Terry probability in \cref{eq:bradley-terry}. The random seed is
+fixed at \(20260831\) to make the experiment reproducible.
+
+The unknown parameters are estimated by minimizing the average negative
+log-likelihood using gradient descent. The learning rate is set to
+\(0.1\), and the optimizer is run for a maximum of \(1000\) iterations.
+
+The parameter-recovery error is measured using the root mean squared
+error
+\begin{equation}
+    \operatorname{RMSE}
+    =
+    \sqrt{
+        \frac{1}{n}
+        \sum_{i=1}^{n}
+        \left(
+            \widehat{\theta}_i-\theta_i
+        \right)^2
+    },
+    \label{eq:btl-recovery-rmse}
+\end{equation}
+where \(\theta_i\) is the true parameter and
+\(\widehat{\theta}_i\) is its estimate.
+
+% Graph and its numerical summary stay side by side.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.52\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/bradley_terry/baseline_parameter_recovery.pdf}
+        \captionof{figure}[BTL baseline recovery]{Comparison of the true and estimated parameters for the
+    baseline Bradley--Terry experiment with \(10\) items and \(1000\)
+    pairwise comparisons.}
+        \label{fig:btl-baseline-recovery}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \vspace{0pt}
+        \centering
+        \footnotesize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabularx}{\linewidth}{@{}Xr@{}}
+        \toprule
+        Quantity & Value \\
+        \midrule
+        Number of items, \(n\) & \(10\) \\
+        Number of comparisons, \(m\) & \(1000\) \\
+        Random seed & \(20260831\) \\
+        Learning rate & \(0.1\) \\
+        Maximum iterations & \(1000\) \\
+        Parameter-recovery RMSE & \(0.1224\) \\
+        \bottomrule
+    \end{tabularx}
+        \captionof{table}[BTL baseline settings and recovery]{Configuration and result of the baseline
+    Bradley--Terry parameter-recovery experiment.}
+        \label{tab:btl-baseline-recovery}
+    \end{minipage}
+\end{figure}
+
+As shown in \cref{fig:btl-baseline-recovery}, the estimated parameters
+follow the ordering and approximate magnitudes of the true parameters.
+The parameter-recovery RMSE for this simulated dataset is \(0.1224\).
+
+This result provides a baseline example of parameter recovery. Since it
+is obtained from a single simulated dataset, it does not describe the
+variation across independent datasets. Repeated experiments are used in
+the next subsection to study how the recovery error changes with the
+number of observed comparisons.
+
+\paragraph{Effect of the Number of Comparisons}
+
+The second experiment studies how the number of observed pairwise
+comparisons affects parameter recovery. The number of items is fixed at
+\(n=10\), and the same centred true parameter vector used in the
+baseline experiment is retained.
+
+The number of comparisons is varied over
+\begin{equation}
+    m
+    \in
+    \{50,100,200,500,1000,2000,5000\}.
+\end{equation}
+
+For each value of \(m\), the experiment is repeated independently
+\(20\) times. A new comparison dataset is generated in every run, while
+the true parameters, pair-sampling method, learning rate, and maximum
+number of gradient-descent iterations are kept fixed. The mean
+parameter-recovery RMSE and its standard deviation are then computed
+over the \(20\) runs.
+
+% Graph and its numerical summary stay side by side.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.52\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/bradley_terry/recovery_error_vs_comparisons.pdf}
+        \captionof{figure}[BTL recovery vs comparisons]{Mean Bradley--Terry parameter-recovery RMSE as the number
+    of comparisons increases. The error bars show one standard
+    deviation across \(20\) independent runs.}
+        \label{fig:btl-recovery-vs-comparisons}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \vspace{0pt}
+        \centering
+        \footnotesize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{rcc}
+        \toprule
+        \makecell{Comparisons\\$m$}
+        & \makecell{Mean\\RMSE}
+        & \makecell{Standard\\deviation} \\
+        \midrule
+        \(50\)   & \(0.7225\) & \(0.2172\) \\
+        \(100\)  & \(0.4600\) & \(0.1247\) \\
+        \(200\)  & \(0.3213\) & \(0.0819\) \\
+        \(500\)  & \(0.1786\) & \(0.0487\) \\
+        \(1000\) & \(0.1412\) & \(0.0388\) \\
+        \(2000\) & \(0.1095\) & \(0.0309\) \\
+        \(5000\) & \(0.0780\) & \(0.0203\) \\
+        \bottomrule
+    \end{tabular}
+        \captionof{table}[Recovery vs comparison count]{Parameter-recovery error for different numbers of
+    pairwise comparisons. Each result is computed over \(20\)
+    independent runs.}
+        \label{tab:btl-comparison-scaling}
+    \end{minipage}
+\end{figure}
+
+As shown in \cref{tab:btl-comparison-scaling,fig:btl-recovery-vs-comparisons},
+the mean parameter-recovery RMSE decreases as the number of observed
+comparisons increases. It decreases from \(0.7225\) with \(50\)
+comparisons to \(0.0780\) with \(5000\) comparisons.
+
+The standard deviation also decreases from \(0.2172\) to \(0.0203\).
+Thus, in this experimental setting, increasing the amount of observed
+comparison data improves both the average recovery accuracy and the
+consistency of the estimates across independent datasets.
+
+\FloatBarrier
+
+\subsubsection[Item scaling with Choix]{Bradley--Terry Recovery versus Number of Items Using Choix}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Bradley_Terry_Model/Using\%20Choix\%20Library/00_BTL_recovery_noofitems.ipynb}{00_BTL_recovery_noofitems.ipynb}
+
+This notebook studies how accurately the true parameters can be recovered from simulated comparison data.
+We use $n\in\{10,20,50,100,200\}$ and repeat each setting five times.
+The true parameters are sampled from a standard normal distribution and centred.
+Pairs are sampled uniformly, and parameters are fitted using the Choix library.
+
+\paragraph{Fixed Total Comparisons (Left)}
+We keep the total number of comparisons fixed at $m\in\{1000,5000,20000,100000\}$ and increase the number of items. The same data budget is now shared among more items. Since every comparison involves two items, each item appears in $2m/n$ comparisons on average, so this average decreases as $n$ increases.
+
+\paragraph{Fixed Comparisons per Item (Right)}
+We instead keep $m/n$ fixed at 100 or 500. As more items are added, the total number of comparisons increases in the same proportion. The expected number of appearances per item, $2m/n$, therefore stays at 200 or 1,000, respectively. This checks recovery when the data budget grows with the number of items.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.49\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/bradley_terry/bt_choix_recovery_vs_items_fixed_m.pdf}
+        \captionof{figure}[Choix: fixed total comparisons]{Parameter RMSE as the number of items increases at fixed total comparison budgets $m$.}
+        \label{fig:phase1-choix-items-fixed-m}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth]{images/experiments/bradley_terry/bt_choix_recovery_vs_items_fixed_ratio.pdf}
+        \captionof{figure}[Choix: fixed comparisons per item]{Parameter RMSE as the number of items increases at fixed $m/n=100$ and $m/n=500$.}
+        \label{fig:phase1-choix-items-fixed-ratio}
+    \end{minipage}
+\end{figure}
+
+Both graphs show the mean RMSE across converged runs, with error bars showing one standard deviation. Each setting has five attempted runs. Only runs with a finite MLE and a converged fit are included. At $n=200$ and $m=1000$, none of the five runs has a finite MLE, so that point is not shown.
+
+\paragraph{Interpretation}
+At fixed $m$, recovery generally becomes worse as the number of items increases. At fixed $m/n$, the error stays roughly stable, and the larger comparison budget gives lower error.
+
+\FloatBarrier
+
+\subsubsection[Optimizer comparison]{Comparison of Optimization Methods}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Bradley_Terry_Model/From\%20Scratch/04_BradleyTerry_MLE_Optimizations.ipynb}{04_BradleyTerry_MLE_Optimizations.ipynb}
+
+\paragraph{Experimental Setup}
+
+The Bradley--Terry negative log-likelihood was minimized using five
+optimization methods: full-batch gradient descent, stochastic gradient
+descent (SGD), mini-batch gradient descent, gradient descent with
+momentum, and Adam.
+
+Each method was implemented in two ways: a handcrafted implementation
+and an implementation using PyTorch. The same simulated comparison
+dataset and initial parameter vector were used for all methods.
+
+A maximum budget of \(10{,}000\) epochs was used. Convergence was
+measured using the norm of the gradient evaluated on the complete
+dataset. The convergence tolerance was set to
+
+\begin{equation}
+    \left\lVert \nabla \mathcal{L}(\boldsymbol{\theta}) \right\rVert_2
+    \leq 10^{-4}.
+\end{equation}
+
+For easier comparison, define the convergence ratio
+
+\begin{equation}
+    r
+    =
+    \frac{
+        \left\lVert
+        \nabla \mathcal{L}(\boldsymbol{\theta})
+        \right\rVert_2
+    }{
+        10^{-4}
+    }.
+\end{equation}
+
+Thus, a run satisfies the convergence criterion when \(r\leq 1\).
+
+\paragraph{Final Solution Quality}
+
+Table~\ref{tab:optimizer-comparison} summarizes the parameter-recovery
+error, convergence ratio, and relative runtime. Here, H and P denote
+the handcrafted and PyTorch implementations, respectively.
+
+\begin{table}[H]
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \centering
+    \caption[Optimizer comparison]{Comparison of the optimization methods. The runtime ratio
+    is PyTorch runtime divided by handcrafted runtime.}
+    \label{tab:optimizer-comparison}
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Optimizer
+        & RMSE (H/P)
+        & \(r\) (H/P)
+        & Runtime ratio (P/H) \\
+        \midrule
+        Full-batch GD
+        & \(0.0381/0.0381\)
+        & \(1.00/1.00\)
+        & \(1.34\) \\
+
+        SGD
+        & \(0.0393/0.0395\)
+        & \(4.80/4.54\)
+        & \(2.59\) \\
+
+        Mini-batch GD
+        & \(0.0384/0.0387\)
+        & \(0.90/6.31\)
+        & \(27.82\) \\
+
+        Momentum GD
+        & \(0.0404/0.0360\)
+        & \(7.92/9.82\)
+        & \(2.15\) \\
+
+        Adam
+        & \(0.0408/0.0438\)
+        & \(24.94/29.12\)
+        & \(2.31\) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The recovery RMSE values are similar across the different methods,
+lying between \(0.0360\) and \(0.0438\). Therefore, all methods produced
+parameter estimates close to the true parameters in this experiment.
+However, similar recovery errors do not imply that every method
+satisfied the numerical convergence criterion.
+
+\paragraph{Convergence Criterion}
+
+Figure~\ref{fig:optimizer-convergence-distance} shows the final
+gradient norm relative to the selected tolerance.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\vspace{0pt}
+\centering
+    \includegraphics[
+        width=\linewidth
+    ]{images/experiments/bradley_terry/optimization/fixed_budget/06_distance_from_convergence.pdf}
+
+    \captionof{figure}[Optimizer convergence]{Final gradient norm relative to the convergence tolerance.
+    Values at or below one satisfy the convergence criterion.}
+    \label{fig:optimizer-convergence-distance}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\vspace{0pt}
+\centering
+    \includegraphics[
+        width=\linewidth
+    ]{images/experiments/bradley_terry/optimization/fixed_budget/07_pytorch_to_handcrafted_runtime_ratio.pdf}
+
+    \captionof{figure}[PyTorch/handcrafted runtime]{Ratio of PyTorch runtime to handcrafted runtime for each
+    optimization method. A value greater than one indicates that the
+    PyTorch implementation required more time.}
+    \label{fig:pytorch-runtime-overhead}
+\end{minipage}
+\end{figure}
+
+Both implementations of full-batch gradient descent satisfied the
+convergence criterion. The handcrafted mini-batch implementation also
+satisfied the criterion. The remaining methods did not reach the
+specified tolerance within the fixed epoch budget.
+
+In particular, stochastic methods continue to fluctuate near a
+solution because their updates are computed using individual
+observations or mini-batches. Consequently, a small recovery error may
+still be obtained even when the full-gradient norm remains above the
+strict convergence tolerance.
+
+\paragraph{Handcrafted and PyTorch Runtime}
+
+Figure~\ref{fig:pytorch-runtime-overhead} compares the runtime of the
+PyTorch implementation with its corresponding handcrafted
+implementation.
+
+
+
+For this Bradley--Terry problem, the handcrafted implementations
+were faster than their PyTorch counterparts, and among all those Adam optimizer performed well. The additional runtime
+is consistent with the overhead introduced by tensor operations and
+automatic differentiation on a small CPU-based problem.
+
+This observation is specific to the present implementation and problem
+size. It should not be interpreted as a general comparison of PyTorch
+and handcrafted optimization, since PyTorch may become advantageous
+for larger models, larger datasets, or GPU-based computation.
+
+
+
+\FloatBarrier
+
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\subsection[CDM experiments]{Context-Dependent Model Experiments}
+\label{sec:phase1-cdm-experiments}
+
+\FloatBarrier
+\subsubsection[Full-CDM recovery]{Full CDM Parameter Recovery}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Context_Dependent_Model/Full\%20CDM/01_CDM-CDM.ipynb}{01_CDM-CDM.ipynb}
+
+In this experiment, we first choose known CDM parameters and use them to generate synthetic choices. We then fit a full CDM to these observations and compare the estimated parameters with the true values used to generate the data. Parameters on the diagonal are excluded because an item does not act as its own context.
+
+Each observation records the available items and the item selected from them. A choice set contains either two or three items, and only one item is selected in each observation. For example, a two-item set records a choice between two alternatives; a three-item set records a choice among three alternatives.
+
+We randomly divide the observations into two parts. The model is fitted using 80\% of the observations, called the training data. The remaining 20\%, called the test data, are kept aside to evaluate predictions on choices that were not used for fitting. For example, with 1,000 observations, 800 are used for training and 200 for testing. Parameter recovery is measured separately by comparing the fitted parameters with the known true parameters using RMSE.
+
+A \emph{run} means one complete repetition of generating observations, splitting the data, fitting the model, and recording the results. It is not one optimizer update. At each fixed setting, the true CDM parameters stay the same across runs, but a different random seed gives a new simulated dataset. Repeating the experiment shows how much the recovery error changes from one dataset to another.
+
+We study two settings. First, we keep five items fixed and use 1,000, 5,000, 10,000, and 50,000 observations, with ten runs for each observation count. Second, we keep 50,000 observations fixed and use 5, 10, 20, 40, and 80 items, with five runs for each item count. Each plotted point is the mean RMSE across the runs, and the error bar shows one standard deviation.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/experiments/phase1_cdm_six_figures/01_full_cdm_recovery.pdf}
+    \caption[Full-CDM recovery]{Full-CDM parameter recovery. (a) Observation scaling for five items, over ten runs per setting. (b) Item scaling with 50,000 total observations, over five runs per setting. Error bars show one standard deviation across runs.}
+    \label{fig:phase1-cdm-recovery}
+\par\smallskip
+    \begin{minipage}{\textwidth}
+    \normalfont\normalsize\raggedright
+    \textbf{Interpretation}\enspace More observations improve recovery for five items. With 50,000 observations fixed, recovery becomes worse as the number of items and parameters increases.
+    \end{minipage}
+\end{figure}
+
+
+\Needspace{5\baselineskip}
+\FloatBarrier
+\subsubsection[CDM-to-BTL fits]{CDM-Generated Choices Fitted with BTL/Luce}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Context_Dependent_Model/Full\%20CDM/02_CDM-BTL.ipynb}{02_CDM-BTL.ipynb}
+
+Here, we generate choice observations using a full CDM, but fit a BTL/Luce model to them. The generating CDM can change an item's utility according to the other available items, whereas BTL/Luce uses a fixed score for each item. Fitting a model that cannot represent the generating choice pattern is called \emph{model misspecification}. We examine whether such a gap appears in these experiments.
+
+We use five and ten items, with choice sets containing two or three items. Each setting is repeated for ten runs. In every run, a new simulated dataset is divided into 80\% training observations and 20\% test observations, and BTL/Luce is fitted only to the training part.
+
+For evaluation, we calculate the average negative log-likelihood (NLL) on the test choices. A smaller NLL means better prediction of those test choices. We compare the fitted BTL/Luce model with the true CDM parameters used for generation. The plotted gap is BTL test NLL minus true CDM test NLL, so a positive gap means BTL performs worse on those test choices.
+
+The first comparison increases the observations from 1,000 to 50,000. The second keeps 50,000 observations fixed and changes the scale of the generating CDM parameters from zero to one.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/experiments/phase1_cdm_six_figures/02_cdm_to_btl_misspecification.pdf}
+    \caption[CDM-to-BTL predictive gap]{BTL/Luce misspecification on CDM-generated data. The gap is fitted BTL test NLL minus generating-CDM test NLL on the same choices. (a) Increasing observations. (b) Increasing interaction scale with 50,000 observations. Error bars show one standard deviation across ten runs.}
+    \label{fig:phase1-cdm-btl}
+\par\smallskip
+    \begin{minipage}{\textwidth}
+    \normalfont\normalsize\raggedright
+    \textbf{Interpretation}\enspace For these CDM-generated choices, more observations do not remove BTL's prediction gap. The gap increases with the CDM parameter scale, so BTL has greater difficulty representing these stronger context effects.
+    \end{minipage}
+\end{figure}
+
+
+\FloatBarrier
+\subsubsection[Computational scaling]{Computational Scaling of the Full and Low-Rank CDM}
+\label{sec:full-low-rank-resource-scaling}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Context_Dependent_Model/Low\%20Rank\%20CDM/01-FullvsLowrankResourceScaling.ipynb}{01-FullvsLowrankResourceScaling.ipynb}
+
+We compare full CDM with ranks one, two, and three for 250--5,000 items. Each fit uses the same 1,000 observations within a repeat and 1,000 Adam updates on the CPU, with five repeats per setting. This measures fixed-budget computational cost, not time to convergence.
+
+The full implementation stores $n^2$ trainable entries, whereas the low-rank implementation stores $2nr$. These are stored entries, not identifiable free parameters. Low-rank models reduce parameter storage, but the present dense-matrix implementation still shows approximately quadratic runtime growth. The low-rank implementation still forms the full array of CDM parameters during computation.
+
+\textbf{What RSS measures.} Resident Set Size (RSS) is the amount of RAM used by the running process. It includes the model, data, temporary calculations, and Python/PyTorch memory. We sample RSS during each fit and record the highest observed value, then average these values over five repeats. The unit is MiB ($2^{20}$ bytes). RSS therefore measures more than parameter storage, and sampling can miss a brief memory peak.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{images/experiments/phase1_cdm_six_figures/04_computational_scaling.pdf}
+    \caption[Full/low-rank resource scaling]{Computational scaling of full and low-rank CDM: (a) trainable entries, (b) time for 1,000 Adam updates, and (c) sampled peak process resident memory (RSS). Means are over five repeats; time and RSS error bars show one standard deviation. RSS measures the whole process, as explained above.}
+    \label{fig:phase1-cdm-resources}
+\par\smallskip
+    \begin{minipage}{\textwidth}
+    \normalfont\normalsize\raggedright
+    \textbf{Interpretation}\enspace Low-rank CDM stores far fewer parameters, but fitting time remains similar in this implementation. Its process memory is lower for large item counts, though the reduction is much smaller than the reduction in stored parameters.
+    \end{minipage}
+\end{figure}
+
+\FloatBarrier
+\Needspace{34\baselineskip}
+\subsubsection[Full/low-rank comparison]{Unified BTL, Full CDM, and Low-Rank Comparison}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Context_Dependent_Model/Low\%20Rank\%20CDM/04-Unifiednotebook.ipynb}{04-Unifiednotebook.ipynb}
+
+The models are compared on common synthetic choice sets with ten items and 10,000 observations per generating model. Both BTL-generated and CDM-generated choices include pairs and triples. The split is 70\% training, 15\% validation, and 15\% test. Each fitted model is evaluated on the same 1,500 test choices within a generating model.
+
+This covers BTL-to-BTL, BTL-to-CDM, CDM-to-BTL, and CDM-to-CDM fits. Low-rank fits are added to the same datasets, with ranks and restarts selected using validation NLL. The selected ranks are one for BTL data and five for CDM data.
+
+The selected rank-five fit did not meet the gradient convergence criterion within 5,000 epochs. These are results from one synthetic setup, rather than averages over independent training datasets.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\textwidth]{images/experiments/phase1_cdm_six_figures/03_unified_model_comparison.pdf}
+    \caption[Unified model comparison]{Held-out mean NLL (lower is better) on BTL-generated choices (left) and CDM-generated choices (right). The asterisk marks the selected rank-five fit that reached the epoch limit.}
+    \label{fig:phase1-unified-cdm}
+\par\smallskip
+    \begin{minipage}{\textwidth}
+    \normalfont\normalsize\raggedright
+    \textbf{Interpretation}\enspace The models perform similarly on BTL-generated choices. On CDM-generated choices, full and low-rank CDM have lower test NLL than BTL, although the selected rank-five fit has not converged.
+    \end{minipage}
+\end{figure}
+
+\FloatBarrier
+\subsubsection[Six-item CDM recovery]{Six-Item Parameter Recovery Following Seshadri et al.}
+\notebooksource{https://github.com/rbhdsks/Learning-from-Comparison-Data-Master-Thesis-Project-/blob/cc7a5ab5ccf2ef462020f26919576bf275fa4105/notebooks/experiments/Context_Dependent_Model/CDM_Paper_Reproduction/01_synthetic_recovery.ipynb}{01_synthetic_recovery.ipynb}
+
+Following the synthetic recovery experiment of Seshadri et al.\ \citep{seshadri2019}, we study a fixed set of CDM parameters for six items, constructed from standard-normal target and context vectors. Each choice set contains between two and six items. We extend the experiment to observation counts from 1,000 to 100,000. A run is one complete repetition of generating data, fitting the model, and recording the error and fitting time. We use ten runs, each with a different random seed, while keeping the true parameters fixed. Within a run, smaller datasets are taken from the same pool of 100,000 observations, so each larger dataset contains the smaller ones.
+
+\Needspace{5\baselineskip}
+To measure recovery in each run, we first centre the true and fitted CDM parameters in the same way. We subtract each fitted parameter from its corresponding true value, square the difference, and add these squared differences over all distinct item pairs:
+\begin{equation}
+    E=\sum_{x\ne z}\bigl(\widehat u_{xz}-u_{xz}\bigr)^2.
+    \label{eq:phase1-squared-error}
+\end{equation}
+This sum is called the \emph{squared Frobenius distance}. It is zero when all the compared parameters match, and a smaller value means better recovery. For six items, the sum contains $6\times5=30$ terms. The earlier per-entry RMSE is $\sqrt{E/30}$ for the same parameters in a single run; here we plot the mean of $E$ across ten runs. The dashed $m^{-1}$ curve is a reference for comparing the trend.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/experiments/phase1_cdm_six_figures/05_paper_synthetic_recovery.pdf}
+    \caption[Six-item CDM recovery]{Six-item recovery following Seshadri et al. (a) Mean sum of squared parameter errors, with one-standard-deviation error bars over ten runs; the $m^{-1}$ guide is anchored at the first point. (b) Mean fitting time over the same runs.}
+    \label{fig:phase1-paper-recovery}
+\par\smallskip
+    \begin{minipage}{\textwidth}
+    \normalfont\normalsize\raggedright
+    \textbf{Interpretation}\enspace Recovery error decreases as more observations are used, with a trend close to the $m^{-1}$ guide over the tested range. Fitting time also increases, so better recovery here requires more computation.
+    \end{minipage}
+\end{figure}
+
+
+
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\FloatBarrier
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\Needspace{19\baselineskip}
+\section{Conclusion}
+\label{sec:conclusion}
+This phase began with Bradley--Terry estimation and parameter recovery, and extended the study to full and low-rank context-dependent models. In the tested synthetic settings, increasing the observations improved recovery, while increasing the number of items under a fixed data budget made estimation more difficult. Fitting BTL/Luce to the tested CDM-generated choices left a predictive gap, showing the limitations of a context-independent model in those settings.
+
+Low-rank CDM reduces the number of stored parameters, but this did not translate into the same reduction in runtime or total process memory in the present implementation. Further work will check these comparisons across independent datasets and improve optimization before drawing broader conclusions about low-rank performance.
+
+\begingroup
+\small
+\setlength{\bibsep}{3pt}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\endgroup
+
+\end{document}
